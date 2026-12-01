@@ -40,15 +40,15 @@ class ResumoMetricasAnalytics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sufixo = periodo == PeriodoAnalytics.week ? 'this week' : 'this month';
+    final sufixo = periodo == PeriodoAnalytics.week ? 'nesta semana' : 'neste mês';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           periodo == PeriodoAnalytics.week
-              ? 'Weekly Summary'
-              : 'Monthly Summary',
+              ? 'Resumo Semanal'
+              : 'Resumo Mensal',
           style: const TextStyle(
             color: Colors.white,
             fontSize: 16,
@@ -60,7 +60,7 @@ class ResumoMetricasAnalytics extends StatelessWidget {
           children: [
             Expanded(
               child: _CardKpiAnalytics(
-                rotulo: 'Total Steps',
+                rotulo: 'Total de Passos',
                 valor: dados.totalPassos,
                 detalhe: '${dados.variacaoPassos} $sufixo',
                 icone: Icons.directions_walk_rounded,
@@ -70,7 +70,7 @@ class ResumoMetricasAnalytics extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _CardKpiAnalytics(
-                rotulo: 'Calories Burned',
+                rotulo: 'Calorias Queimadas',
                 valor: dados.totalCaloriasKcal,
                 detalhe: '${dados.variacaoCalorias} $sufixo',
                 icone: Icons.local_fire_department_rounded,
@@ -84,7 +84,7 @@ class ResumoMetricasAnalytics extends StatelessWidget {
           children: [
             Expanded(
               child: _CardKpiAnalytics(
-                rotulo: 'Total Distance',
+                rotulo: 'Distância Total',
                 valor: dados.totalDistanciaKm,
                 detalhe: '${dados.variacaoDistancia} $sufixo',
                 icone: Icons.route_rounded,
@@ -94,9 +94,9 @@ class ResumoMetricasAnalytics extends StatelessWidget {
             const SizedBox(width: 10),
             Expanded(
               child: _CardKpiAnalytics(
-                rotulo: 'Active Time',
+                rotulo: 'Tempo Ativo',
                 valor: dados.totalMinutosAtivos,
-                detalhe: '${dados.totalTreinos} workouts',
+                detalhe: '${dados.totalTreinos} ${dados.totalTreinos == 1 ? 'treino' : 'treinos'}',
                 icone: Icons.timer_outlined,
                 cor: CoresMalha.verdeNeon,
               ),

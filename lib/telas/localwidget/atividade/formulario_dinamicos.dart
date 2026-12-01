@@ -70,7 +70,7 @@ class FormularioDinamicos extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Add Dynamic Exercise',
+                      'Adicionar Exercício Dinâmico',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -79,8 +79,8 @@ class FormularioDinamicos extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     CampoEscuroAtividade(
-                      rotulo: 'Exercise Name',
-                      dica: 'Flexões, Abdominais, Jumping Jacks...',
+                      rotulo: 'Nome do Exercício',
+                      dica: 'Flexões, Abdominais, Polichinelos...',
                       controlador: nomeCtrl,
                     ),
                     const SizedBox(height: 12),
@@ -88,7 +88,7 @@ class FormularioDinamicos extends StatelessWidget {
                       children: [
                         Expanded(
                           child: CampoEscuroAtividade(
-                            rotulo: 'Sets',
+                            rotulo: 'Séries',
                             dica: '3',
                             controlador: seriesCtrl,
                             teclado: TextInputType.number,
@@ -100,7 +100,7 @@ class FormularioDinamicos extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: CampoEscuroAtividade(
-                            rotulo: 'Reps',
+                            rotulo: 'Repetições',
                             dica: '15',
                             controlador: repsCtrl,
                             teclado: TextInputType.number,
@@ -113,9 +113,9 @@ class FormularioDinamicos extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     CampoEscuroAtividade(
-                      rotulo: 'Duration',
+                      rotulo: 'Duração',
                       dica: '45',
-                      unidade: 'sec',
+                      unidade: 'seg',
                       opcional: true,
                       controlador: duracaoCtrl,
                       teclado: TextInputType.number,
@@ -123,8 +123,8 @@ class FormularioDinamicos extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     CampoEscuroAtividade(
-                      rotulo: 'Notes',
-                      dica: 'Intensity, variation...',
+                      rotulo: 'Observações',
+                      dica: 'Intensidade, variação...',
                       opcional: true,
                       maxLinhas: 2,
                       controlador: obsCtrl,
@@ -157,19 +157,19 @@ class FormularioDinamicos extends StatelessWidget {
 
                           if (nome.isEmpty) {
                             setModalState(
-                              () => erroLocal = 'Enter the exercise name.',
+                              () => erroLocal = 'Informe o nome do exercício.',
                             );
                             return;
                           }
                           if (series == null || series <= 0) {
                             setModalState(
-                              () => erroLocal = 'Sets must be greater than 0.',
+                              () => erroLocal = 'Séries deve ser maior que 0.',
                             );
                             return;
                           }
                           if (reps == null || reps <= 0) {
                             setModalState(
-                              () => erroLocal = 'Reps must be greater than 0.',
+                              () => erroLocal = 'Repetições deve ser maior que 0.',
                             );
                             return;
                           }
@@ -185,7 +185,7 @@ class FormularioDinamicos extends StatelessWidget {
                           );
                         },
                         child: const Text(
-                          'Add Exercise',
+                          'Adicionar Exercício',
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -217,7 +217,7 @@ class FormularioDinamicos extends StatelessWidget {
               Icon(Icons.bolt, color: CoresMalha.verdeNeon, size: 18),
               SizedBox(width: 8),
               Text(
-                'DYNAMIC EXERCISES',
+                'EXERCÍCIOS DINÂMICOS',
                 style: TextStyle(
                   color: CoresMalha.textoSecundario,
                   fontSize: 11,
@@ -234,7 +234,7 @@ class FormularioDinamicos extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           const Text(
-            'Session Duration',
+            'Duração da Sessão',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -246,7 +246,7 @@ class FormularioDinamicos extends StatelessWidget {
             children: [
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Minutes',
+                  rotulo: 'Minutos',
                   dica: '25',
                   unidade: 'min',
                   icone: Icons.timer_outlined,
@@ -258,9 +258,9 @@ class FormularioDinamicos extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Seconds',
+                  rotulo: 'Segundos',
                   dica: '00',
-                  unidade: 'sec',
+                  unidade: 'seg',
                   controlador: controle.duracaoSegController,
                   teclado: TextInputType.number,
                   formatadores: [
@@ -273,7 +273,7 @@ class FormularioDinamicos extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           const Text(
-            'Select Exercises',
+            'Selecionar Exercícios',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -313,7 +313,7 @@ class FormularioDinamicos extends StatelessWidget {
           if (lista.isNotEmpty) ...[
             const SizedBox(height: 16),
             const Text(
-              'Added Exercises',
+              'Exercícios Adicionados',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 13,
@@ -331,7 +331,7 @@ class FormularioDinamicos extends StatelessWidget {
           ],
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Calories',
+            rotulo: 'Calorias',
             dica: '240',
             unidade: 'Kcal',
             icone: Icons.local_fire_department_outlined,
@@ -342,8 +342,8 @@ class FormularioDinamicos extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Notes',
-            dica: 'Circuit details, intervals...',
+            rotulo: 'Observações',
+            dica: 'Detalhes do circuito, intervalos...',
             opcional: true,
             maxLinhas: 2,
             controlador: controle.observacoesController,
@@ -407,7 +407,7 @@ class _ItemDinamico extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${exercicio.series} sets × ${exercicio.repeticoes} reps (${exercicio.totalRepeticoes} total)$detalheDuracao',
+                  '${exercicio.series} séries × ${exercicio.repeticoes} reps (${exercicio.totalRepeticoes} total)$detalheDuracao',
                   style: const TextStyle(
                     color: CoresMalha.textoSecundario,
                     fontSize: 11.5,
@@ -433,7 +433,7 @@ class _ItemDinamico extends StatelessWidget {
               color: CoresMalha.textoSecundario,
               size: 19,
             ),
-            tooltip: 'Remove',
+            tooltip: 'Remover',
           ),
         ],
       ),

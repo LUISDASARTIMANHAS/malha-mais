@@ -57,7 +57,7 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Logged Workouts Summary',
+              'Resumo de Treinos Registrados',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 17,
@@ -74,25 +74,25 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
               childAspectRatio: 1.6,
               children: [
                 _CardMetrica(
-                  rotulo: 'Total Workouts',
+                  rotulo: 'Total de Treinos',
                   valor: '$totalTreinos',
                   icone: Icons.fitness_center,
                   cor: CoresMalha.verdeNeon,
                 ),
                 _CardMetrica(
-                  rotulo: 'MALHA Points',
+                  rotulo: 'Pontos MALHA+',
                   valor: Formatadores.milhar(totalPontos),
                   icone: Icons.emoji_events_outlined,
                   cor: CoresMalha.roxoNeon,
                 ),
                 _CardMetrica(
-                  rotulo: 'Total Distance',
+                  rotulo: 'Distância Total',
                   valor: '${Formatadores.decimal(totalDistKm, casas: 1)} km',
                   icone: Icons.straighten_rounded,
                   cor: CoresMalha.verdeEsmeralda,
                 ),
                 _CardMetrica(
-                  rotulo: 'Active Time',
+                  rotulo: 'Tempo Ativo',
                   valor: Formatadores.duracao(totalMin),
                   icone: Icons.timer_outlined,
                   cor: CoresMalha.verdeNeon,
@@ -106,7 +106,7 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Modality Breakdown',
+                    'Análise por Modalidade',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15.5,
@@ -130,7 +130,7 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          'Total Weight Volume',
+                          'Volume Total na Musculação',
                           style: TextStyle(
                             color: CoresMalha.textoSecundario,
                             fontSize: 13,

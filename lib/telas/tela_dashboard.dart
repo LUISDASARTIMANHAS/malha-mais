@@ -59,7 +59,9 @@ class _TelaDashboardState extends State<TelaDashboard> {
   void _abrirNotificacoes() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('No new notifications')));
+      ..showSnackBar(
+        const SnackBar(content: Text('Nenhuma nova notificação')),
+      );
   }
 
   @override
@@ -72,17 +74,17 @@ class _TelaDashboardState extends State<TelaDashboard> {
         itens: [
           ItemMenuLateral(
             icone: Icons.fitness_center,
-            rotulo: 'Workouts',
+            rotulo: 'Exercícios',
             aoTocar: () => _irParaAba(_abaExercicios),
           ),
           ItemMenuLateral(
             icone: Icons.insights,
-            rotulo: 'Analytics',
+            rotulo: 'Estatísticas',
             aoTocar: () => _irParaAba(_abaAnalytics),
           ),
           ItemMenuLateral(
             icone: Icons.person,
-            rotulo: 'Profile',
+            rotulo: 'Perfil',
             aoTocar: () => _irParaAba(_abaPerfil),
           ),
         ],
@@ -140,7 +142,7 @@ class _TelaDashboardState extends State<TelaDashboard> {
                 color: CoresMalha.verdeNeon,
               ),
               label: const Text(
-                'See full analytics',
+                'Ver estatísticas completas',
                 style: TextStyle(
                   color: CoresMalha.verdeNeon,
                   fontWeight: FontWeight.w600,
@@ -165,7 +167,7 @@ class _TelaDashboardState extends State<TelaDashboard> {
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
               onPressed: _controle.carregar,
-              child: const Text('Try again'),
+              child: const Text('Tentar novamente'),
             ),
           ],
         ),

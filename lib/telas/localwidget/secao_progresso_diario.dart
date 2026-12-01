@@ -26,7 +26,7 @@ class SecaoProgressoDiario extends StatelessWidget {
       child: Column(
         children: [
           TituloSecao(
-            titulo: 'Daily Progress',
+            titulo: 'Progresso Diário',
             complemento: Formatadores.dataCurta(data),
           ),
           const SizedBox(height: 18),
@@ -40,7 +40,7 @@ class SecaoProgressoDiario extends StatelessWidget {
                   icone: Icons.local_fire_department,
                   valor: Formatadores.milhar(resumo.calorias),
                   meta: '/ ${Formatadores.milhar(resumo.caloriasMeta)} Kcal',
-                  legenda: 'Calories',
+                  legenda: 'Calorias',
                 ),
               ),
               const SizedBox(width: 8),
@@ -51,7 +51,7 @@ class SecaoProgressoDiario extends StatelessWidget {
                   icone: Icons.directions_walk,
                   valor: Formatadores.milhar(resumo.passos),
                   meta: '/ ${Formatadores.milhar(resumo.passosMeta)}',
-                  legenda: 'Steps',
+                  legenda: 'Passos',
                 ),
               ),
               const SizedBox(width: 8),
@@ -62,7 +62,7 @@ class SecaoProgressoDiario extends StatelessWidget {
                   icone: Icons.timer_outlined,
                   valor: '${resumo.minutosAtivos}',
                   meta: 'min / ${resumo.minutosAtivosMeta}',
-                  legenda: 'Active Time',
+                  legenda: 'Tempo Ativo',
                 ),
               ),
             ],

@@ -3,25 +3,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/servicos/servico_analytics.dart';
+import 'package:malhamais/telas/localwidget/analytics/seletor_periodo_analytics.dart';
 import 'package:malhamais/telas/tela_analytics.dart';
 import 'package:malhamais/util/tema/app_tema.dart';
 
 void main() {
-  final ref = DateTime(2024, 5, 24);
-
   final atividadesTeste = [
     AtividadeFisica(
       id: 'a1',
       usuarioId: 'u1',
       modalidade: ModalidadeAtividade.running,
-      origem: OrigemAtividade.dispositivo,
-      dataAtividade: DateTime(2024, 5, 24, 8, 0),
-      criadoEm: DateTime(2024, 5, 24, 8, 35),
+      origem: OrigemAtividade.manual,
+      dataAtividade: DateTime(2026, 5, 24, 8, 0),
+      criadoEm: DateTime(2026, 5, 24, 8, 35),
       duracaoSegundos: 1935,
       distanciaKm: 5.2,
       calorias: 412,
       localizacao: const LocalizacaoAtividade(
-        nomeLocal: 'Ibirapuera Park Loop',
+        nomeLocal: 'Parque Ibirapuera',
         latitude: -23.5874,
         longitude: -46.6576,
       ),
@@ -29,149 +29,139 @@ void main() {
     AtividadeFisica(
       id: 'a2',
       usuarioId: 'u1',
-      modalidade: ModalidadeAtividade.cycling,
-      origem: OrigemAtividade.manual,
-      dataAtividade: DateTime(2024, 5, 22, 18, 0),
-      criadoEm: DateTime(2024, 5, 22, 18, 30),
-      duracaoSegundos: 1720,
-      distanciaKm: 11.6,
-      calorias: 620,
-      localizacao: const LocalizacaoAtividade(
-        nomeLocal: 'Pinheiros Bike Path',
-        latitude: -23.5703,
-        longitude: -46.6982,
-      ),
-    ),
-    AtividadeFisica(
-      id: 'a3',
-      usuarioId: 'u1',
       modalidade: ModalidadeAtividade.weightTraining,
       origem: OrigemAtividade.manual,
-      dataAtividade: DateTime(2024, 5, 10, 17, 0),
-      criadoEm: DateTime(2024, 5, 10, 18, 0),
+      dataAtividade: DateTime(2026, 5, 22, 18, 0),
+      criadoEm: DateTime(2026, 5, 22, 19, 0),
       duracaoSegundos: 3000,
-      calorias: 350,
-      localizacao: const LocalizacaoAtividade(
-        nomeLocal: 'Smart Fit Paulista',
-      ),
+      calorias: 320,
+      exerciciosMusculacao: const [
+        ExercicioMusculacao(
+          nome: 'Supino Reto',
+          series: 4,
+          repeticoes: 10,
+          pesoKg: 60,
+        ),
+      ],
     ),
   ];
 
-  Widget construirTela({List<AtividadeFisica>? atividades}) {
+  Widget construirTela() {
     return MaterialApp(
       theme: AppTema.escuro(),
       home: TelaAnalytics(
-        atividadesIniciais: atividades ?? atividadesTeste,
-        dataReferenciaInicial: ref,
+        carregador: (periodo, dataReferencia) async =>
+            ServicoAnalytics.calcularDeAtividades(
+          todasAtividades: atividadesTeste,
+          periodo: periodo,
+          dataReferencia: DateTime(2026, 5, 24),
+        ),
       ),
     );
   }
 
-  testWidgets('exibe todos os elementos principais da tela Analytics',
+  testWidgets('exibe todos os elementos principais da tela Estatísticas em pt-BR',
       (tester) async {
     await tester.pumpWidget(construirTela());
+    await tester.pumpAndSettle();
 
-    // Header
-    expect(find.text('Analytics'), findsOneWidget);
+    // Cabeçalho
+    expect(find.text('Estatísticas'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
     expect(find.byIcon(Icons.calendar_month_outlined), findsOneWidget);
 
     // Seletor de período
-    expect(find.text('Week'), findsOneWidget);
-    expect(find.text('Month'), findsOneWidget);
+    expect(find.text('Semana'), findsOneWidget);
+    expect(find.text('Mês'), findsOneWidget);
 
-    // Visão geral da semana e gráfico
-    expect(find.text('This Week Overview'), findsOneWidget);
-    expect(find.text('May 18 - May 24'), findsOneWidget);
-    for (final dia in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) {
-      expect(find.text(dia), findsOneWidget);
-    }
+    // Visão geral da semana e legenda
+    expect(find.text('Visão Geral da Semana'), findsOneWidget);
+    expect(find.text('Passos'), findsOneWidget);
+    expect(find.text('Calorias Ativas (Kcal)'), findsOneWidget);
+    expect(find.text('Tempo Ativo (min)'), findsOneWidget);
 
-    // Resumo semanal e mapa de localizações
-    await tester.scrollUntilVisible(find.text('Routes & Locations'), 200);
+    // Resumo semanal
+    expect(find.text('Resumo Semanal'), findsOneWidget);
+    expect(find.text('Total de Passos'), findsOneWidget);
+    expect(find.text('Calorias Queimadas'), findsOneWidget);
+    expect(find.text('Distância Total'), findsOneWidget);
+    expect(find.text('Tempo Ativo'), findsOneWidget);
+
+    // Conquistas e Recordes Pessoais
+    final scrollPrincipal = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Conquistas'),
+      200,
+      scrollable: scrollPrincipal,
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Weekly Summary'), findsOneWidget);
-    expect(find.text('Routes & Locations'), findsOneWidget);
-    expect(find.text('2 locations'), findsOneWidget);
-    expect(find.text('Ibirapuera Park Loop'), findsWidgets);
+    expect(find.text('Conquistas'), findsOneWidget);
+    expect(find.text('Ver Todas'), findsOneWidget);
 
-    // Modalidades e resumo geral
-    await tester.scrollUntilVisible(find.text('Logged Workouts Summary'), 200);
+    await tester.scrollUntilVisible(
+      find.text('Recordes Pessoais'),
+      200,
+      scrollable: scrollPrincipal,
+    );
     await tester.pumpAndSettle();
-    expect(find.text('Modality Breakdown'), findsWidgets);
-    expect(find.text('Logged Workouts Summary'), findsOneWidget);
-
-    // Conquistas
-    await tester.scrollUntilVisible(find.text('Achievements'), 200);
-    await tester.pumpAndSettle();
-    expect(find.text('Achievements'), findsOneWidget);
-    expect(find.text('View All'), findsOneWidget);
-    expect(find.text('Streak 7 Days'), findsOneWidget);
-
-    // Recordes pessoais
-    await tester.scrollUntilVisible(find.text('Personal Records'), 200);
-    await tester.pumpAndSettle();
-    expect(find.text('Personal Records'), findsOneWidget);
-    expect(find.text('Longest Distance'), findsOneWidget);
-    expect(find.text('11.6 km'), findsOneWidget);
-    expect(find.text('Most Calories'), findsOneWidget);
-    expect(find.text('620 Kcal'), findsOneWidget);
+    expect(find.text('Recordes Pessoais'), findsOneWidget);
+    expect(find.text('Maior Corrida'), findsOneWidget);
+    expect(find.text('Mais Calorias'), findsOneWidget);
+    expect(find.text('Maior Volume'), findsOneWidget);
   });
 
-  testWidgets('alterna entre Week e Month atualizando grafico, mapa e intervalo',
+  testWidgets('alterna entre Semana e Mês atualizando grafico',
       (tester) async {
     await tester.pumpWidget(construirTela());
-
-    await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
 
-    expect(find.text('This Month Overview'), findsOneWidget);
-    expect(find.text('May 1 - May 31'), findsOneWidget);
-    for (final sem in ['W1', 'W2', 'W3', 'W4']) {
+    await tester.tap(find.text('Mês'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Visão Geral do Mês'), findsOneWidget);
+    for (final sem in ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4']) {
       expect(find.text(sem), findsOneWidget);
     }
 
-    // No mês aparece também o local sem GPS registrado em May 10
-    await tester.scrollUntilVisible(
-      find.text('Named Places (no GPS coordinates)'),
-      200,
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Smart Fit Paulista'), findsOneWidget);
-
-    await tester.scrollUntilVisible(find.text('Week'), -200);
-    await tester.tap(find.text('Week'));
+    await tester.tap(find.text('Semana'));
     await tester.pumpAndSettle();
 
-    expect(find.text('This Week Overview'), findsOneWidget);
-    expect(find.text('May 18 - May 24'), findsOneWidget);
+    expect(find.text('Visão Geral da Semana'), findsOneWidget);
   });
 
-  testWidgets('abre detalhes da conquista e lista completa via View All',
+  testWidgets('abre detalhes da conquista e lista completa via Ver Todas',
       (tester) async {
     await tester.pumpWidget(construirTela());
-
-    await tester.scrollUntilVisible(find.text('Streak 7 Days'), 200);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Streak 7 Days'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 / 7 days completed'), findsOneWidget);
-
-    await tester.tap(find.text('Close'));
+    final scrollPrincipal = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('7 Dias Ativos'),
+      200,
+      scrollable: scrollPrincipal,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('7 Dias Ativos'));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('View All'));
-    await tester.tap(find.text('View All'));
+    expect(find.text('Em Progresso'), findsOneWidget);
+    expect(find.text('2 / 7 dias concluídos'), findsOneWidget);
+
+    await tester.tap(find.text('Fechar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('All Achievements'), findsOneWidget);
-    expect(find.text('50K Weekly Steps'), findsOneWidget);
+    await tester.ensureVisible(find.text('Ver Todas'));
+    await tester.tap(find.text('Ver Todas'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Todas as Conquistas'), findsOneWidget);
+    expect(find.text('10 Treinos Registrados'), findsOneWidget);
   });
 
   testWidgets('abre seletor de calendario ao tocar no icone de calendario',
       (tester) async {
     await tester.pumpWidget(construirTela());
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.calendar_month_outlined));
     await tester.pumpAndSettle();

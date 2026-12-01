@@ -19,7 +19,7 @@ class CabecalhoAnalytics extends StatelessWidget {
       children: [
         IconButton(
           onPressed: aoVoltar,
-          tooltip: 'Back',
+          tooltip: 'Voltar',
           icon: const Icon(
             Icons.arrow_back_rounded,
             color: Colors.white,
@@ -28,7 +28,7 @@ class CabecalhoAnalytics extends StatelessWidget {
         ),
         const Expanded(
           child: Text(
-            'Analytics',
+            'Estatísticas',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
@@ -40,7 +40,7 @@ class CabecalhoAnalytics extends StatelessWidget {
         ),
         IconButton(
           onPressed: aoAbrirCalendario,
-          tooltip: 'Select date',
+          tooltip: 'Selecionar data',
           icon: const Icon(
             Icons.calendar_month_outlined,
             color: Colors.white,

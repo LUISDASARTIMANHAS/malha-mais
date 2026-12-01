@@ -90,7 +90,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Routes & Locations',
+                  'Rotas e Localizações',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -109,7 +109,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                   ),
                 ),
                 child: Text(
-                  '${widget.rotas.length} locations',
+                  '${widget.rotas.length} ${widget.rotas.length == 1 ? 'local' : 'locais'}',
                   style: const TextStyle(
                     color: CoresMalha.verdeNeon,
                     fontSize: 11,
@@ -173,7 +173,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                               border: Border.all(color: CoresMalha.borda),
                             ),
                             child: const Text(
-                              'GPS Map Plot',
+                              'Mapa GPS',
                               style: TextStyle(
                                 color: CoresMalha.textoSecundario,
                                 fontSize: 10,
@@ -197,7 +197,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                                   ),
                                   const SizedBox(height: 8),
                                   const Text(
-                                    'No GPS locations recorded in this period',
+                                    'Nenhuma localização GPS registrada neste período',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       color: CoresMalha.textoSecundario,
@@ -228,7 +228,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                   if (index == 0) {
                     final ativo = _idSelecionado == null;
                     return _ChipLocalizacao(
-                      rotulo: 'All Routes',
+                      rotulo: 'Todas as Rotas',
                       cor: CoresMalha.verdeNeon,
                       ativo: ativo,
                       aoTocar: () => setState(() => _idSelecionado = null),
@@ -255,7 +255,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
           if (widget.locaisSemCoordenadas.isNotEmpty) ...[
             const SizedBox(height: 12),
             const Text(
-              'Named Places (no GPS coordinates)',
+              'Locais Nomeados (sem coordenadas GPS)',
               style: TextStyle(
                 color: CoresMalha.textoSecundario,
                 fontSize: 11.5,
@@ -472,22 +472,22 @@ class _DetalheRotaSelecionada extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _MetricaRota(
-                rotulo: 'Distance',
+                rotulo: 'Distância',
                 valor: '${rota.distanciaKm.toStringAsFixed(1)} km',
                 cor: rota.cor,
               ),
               _MetricaRota(
-                rotulo: 'Duration',
+                rotulo: 'Duração',
                 valor: rota.duracaoTexto,
                 cor: Colors.white,
               ),
               _MetricaRota(
-                rotulo: 'Avg Pace',
+                rotulo: 'Ritmo Médio',
                 valor: rota.ritmoTexto,
                 cor: Colors.white,
               ),
               _MetricaRota(
-                rotulo: 'Calories',
+                rotulo: 'Calorias',
                 valor: '${rota.caloriasKcal} Kcal',
                 cor: CoresMalha.verdeEsmeralda,
               ),

@@ -24,7 +24,7 @@ class SeletorOrigemAtividade extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'ACTIVITY SOURCE',
+          'ORIGEM DA ATIVIDADE',
           style: TextStyle(
             color: CoresMalha.textoSecundario,
             fontSize: 11,
@@ -97,7 +97,7 @@ class SeletorOrigemAtividade extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'No devices or GPS connected',
+                                    'Nenhum dispositivo ou GPS conectado',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 14,
@@ -106,7 +106,7 @@ class SeletorOrigemAtividade extends StatelessWidget {
                                   ),
                                   SizedBox(height: 2),
                                   Text(
-                                    'Wearable and GPS integrations are not available yet.',
+                                    'Integrações com wearables e GPS ainda não estão disponíveis.',
                                     style: TextStyle(
                                       color: CoresMalha.textoSecundario,
                                       fontSize: 12,
@@ -119,7 +119,7 @@ class SeletorOrigemAtividade extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'To keep rankings fair, manual entries are tagged as Manual and separated from verified GPS/device workouts. Switch to Manual Entry to log this activity now.',
+                          'Para manter o ranking justo, registros manuais são marcados como Manual e separados de treinos verificados por GPS/dispositivo. Mude para Entrada Manual para registrar esta atividade agora.',
                           style: TextStyle(
                             color: CoresMalha.textoSecundario,
                             fontSize: 12,
@@ -133,7 +133,7 @@ class SeletorOrigemAtividade extends StatelessWidget {
                             onPressed: () =>
                                 aoSelecionar(OrigemAtividade.manual),
                             icon: const Icon(Icons.edit_outlined, size: 18),
-                            label: const Text('Use Manual Entry'),
+                            label: const Text('Usar Entrada Manual'),
                           ),
                         ),
                       ],

@@ -30,14 +30,14 @@ class SeletorPeriodoAnalytics extends StatelessWidget {
         children: [
           Expanded(
             child: _OpcaoPeriodo(
-              rotulo: 'Week',
+              rotulo: 'Semana',
               ativo: selecionado == PeriodoAnalytics.week,
               aoTocar: () => aoSelecionar(PeriodoAnalytics.week),
             ),
           ),
           Expanded(
             child: _OpcaoPeriodo(
-              rotulo: 'Month',
+              rotulo: 'Mês',
               ativo: selecionado == PeriodoAnalytics.month,
               aoTocar: () => aoSelecionar(PeriodoAnalytics.month),
             ),

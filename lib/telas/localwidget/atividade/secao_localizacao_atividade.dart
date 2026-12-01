@@ -47,7 +47,7 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'LOCATION (OPTIONAL)',
+                  'LOCALIZAÇÃO (OPCIONAL)',
                   style: TextStyle(
                     color: CoresMalha.textoSecundario,
                     fontSize: 11,
@@ -73,7 +73,7 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
                   color: CoresMalha.verdeNeon,
                 ),
                 label: Text(
-                  _mostrarCoordenadas ? 'Hide GPS' : 'Add Coordinates',
+                  _mostrarCoordenadas ? 'Ocultar GPS' : 'Adicionar Coordenadas',
                   style: const TextStyle(
                     color: CoresMalha.verdeNeon,
                     fontSize: 12,
@@ -85,8 +85,8 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
           ),
           const SizedBox(height: 12),
           CampoEscuroAtividade(
-            rotulo: 'Place / Route Name',
-            dica: 'e.g. Parque Ibirapuera, Academia Centro...',
+            rotulo: 'Nome do Local / Rota',
+            dica: 'ex.: Parque Ibirapuera, Academia Centro...',
             icone: Icons.place_outlined,
             opcional: true,
             controlador: c.localNomeController,
@@ -101,7 +101,7 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Coordinates are used to plot this workout on the Analytics map.',
+                          'As coordenadas são usadas para exibir este treino no mapa de Estatísticas.',
                           style: TextStyle(
                             color: CoresMalha.textoSecundario,
                             fontSize: 11.5,

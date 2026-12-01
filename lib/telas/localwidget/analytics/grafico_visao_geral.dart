@@ -56,8 +56,8 @@ class _GraficoVisaoGeralState extends State<GraficoVisaoGeral> {
   @override
   Widget build(BuildContext context) {
     final titulo = widget.periodo == PeriodoAnalytics.week
-        ? 'This Week Overview'
-        : 'This Month Overview';
+        ? 'Visão Geral da Semana'
+        : 'Visão Geral do Mês';
 
     final pontoSelecionado = _indiceSelecionado != null &&
             _indiceSelecionado! < widget.dados.length
@@ -215,14 +215,14 @@ class _GraficoVisaoGeralState extends State<GraficoVisaoGeral> {
           spacing: 16,
           runSpacing: 8,
           children: [
-            _ItemLegenda(cor: CoresMalha.verdeNeon, rotulo: 'Steps'),
+            _ItemLegenda(cor: CoresMalha.verdeNeon, rotulo: 'Passos'),
             _ItemLegenda(
               cor: CoresMalha.verdeEsmeralda,
-              rotulo: 'Active Calories (Kcal)',
+              rotulo: 'Calorias Ativas (Kcal)',
             ),
             _ItemLegenda(
               cor: CoresMalha.roxoNeon,
-              rotulo: 'Active Time (min)',
+              rotulo: 'Tempo Ativo (min)',
             ),
           ],
         ),

@@ -74,7 +74,7 @@ class _FolhaDetalheConquista extends StatelessWidget {
               border: Border.all(color: cor.withValues(alpha: 0.45)),
             ),
             child: Text(
-              conquista.desbloqueada ? 'Unlocked' : 'In Progress',
+              conquista.desbloqueada ? 'Desbloqueada' : 'Em Progresso',
               style: TextStyle(
                 color: cor,
                 fontSize: 11,
@@ -143,7 +143,7 @@ class _FolhaDetalheConquista extends StatelessWidget {
                 foregroundColor: CoresMalha.fundo,
               ),
               child: const Text(
-                'Close',
+                'Fechar',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
@@ -184,7 +184,7 @@ class _FolhaListaConquistas extends StatelessWidget {
                 children: [
                   const Expanded(
                     child: Text(
-                      'All Achievements',
+                      'Todas as Conquistas',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 18,

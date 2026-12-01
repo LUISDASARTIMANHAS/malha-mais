@@ -40,7 +40,7 @@ class AnaliseModalidadesAnalytics extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  'Modality Breakdown',
+                  'Análise por Modalidade',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -49,7 +49,7 @@ class AnaliseModalidadesAnalytics extends StatelessWidget {
                 ),
               ),
               Text(
-                '$total sessions',
+                '$total ${total == 1 ? 'sessão' : 'sessões'}',
                 style: const TextStyle(
                   color: CoresMalha.textoSecundario,
                   fontSize: 12,
@@ -59,13 +59,22 @@ class AnaliseModalidadesAnalytics extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          for (var i = 0; i < itens.length; i++) ...[
-            if (i > 0) const SizedBox(height: 12),
-            _LinhaModalidade(
-              item: itens[i],
-              proporcao: total == 0 ? 0.0 : itens[i].sessoes / total,
-            ),
-          ],
+          if (itens.isEmpty)
+            const Text(
+              'Nenhuma atividade registrada neste período.',
+              style: TextStyle(
+                color: CoresMalha.textoSecundario,
+                fontSize: 13,
+              ),
+            )
+          else
+            for (var i = 0; i < itens.length; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              _LinhaModalidade(
+                item: itens[i],
+                proporcao: total == 0 ? 0.0 : itens[i].sessoes / total,
+              ),
+            ],
         ],
       ),
     );

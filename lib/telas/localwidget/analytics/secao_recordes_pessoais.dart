@@ -33,7 +33,7 @@ class SecaoRecordesPessoais extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Personal Records',
+          'Recordes Pessoais',
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,

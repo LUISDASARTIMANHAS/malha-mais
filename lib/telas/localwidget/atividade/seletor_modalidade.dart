@@ -25,7 +25,7 @@ class SeletorModalidade extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'MODALITY',
+          'MODALIDADE',
           style: TextStyle(
             color: CoresMalha.textoSecundario,
             fontSize: 11,

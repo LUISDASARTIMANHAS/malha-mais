@@ -34,11 +34,11 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
   Future<void> _excluir(AtividadeFisica atividade) async {
     final confirmou = await confirmarAcao(
       context,
-      titulo: 'Delete activity',
+      titulo: 'Excluir atividade',
       mensagem:
-          'Remove this ${atividade.modalidade.rotulo} record from your history? Dashboard, Analytics and points will be updated.',
-      textoConfirmar: 'Delete',
-      textoCancelar: 'Cancel',
+          'Remover este registro de ${atividade.modalidade.rotulo} do seu histórico? Início, Estatísticas e pontos serão atualizados.',
+      textoConfirmar: 'Excluir',
+      textoCancelar: 'Cancelar',
     );
     if (!confirmou || !mounted) return;
 
@@ -50,8 +50,8 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
         SnackBar(
           content: Text(
             res.sucesso
-                ? 'Activity removed from history.'
-                : (res.erro ?? 'Could not delete activity.'),
+                ? 'Atividade removida do histórico.'
+                : (res.erro ?? 'Não foi possível excluir a atividade.'),
           ),
         ),
       );
@@ -120,7 +120,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                             ),
                           ),
                           Text(
-                            '${Formatadores.dataCurta(a.dataAtividade)} · Source: ${a.origem.rotuloCurto}',
+                            '${Formatadores.dataCurta(a.dataAtividade)} · Origem: ${a.origem.rotuloCurto}',
                             style: const TextStyle(
                               color: CoresMalha.textoSecundario,
                               fontSize: 12.5,
@@ -151,71 +151,71 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                 ),
                 const SizedBox(height: 18),
                 _LinhaDetalhe(
-                  rotulo: 'Duration',
+                  rotulo: 'Duração',
                   valor: a.duracaoFormatada,
                   tag: a.origem.rotuloCurto,
                 ),
                 if (a.distanciaKm != null)
                   _LinhaDetalhe(
-                    rotulo: 'Distance',
+                    rotulo: 'Distância',
                     valor: '${Formatadores.decimal(a.distanciaKm!, casas: 2)} km',
                     tag: a.origem.rotuloCurto,
                   ),
                 if (a.velocidadeMediaKmh != null)
                   _LinhaDetalhe(
-                    rotulo: 'Average Speed',
+                    rotulo: 'Velocidade Média',
                     valor:
                         '${Formatadores.decimal(a.velocidadeMediaKmh!, casas: 2)} km/h',
-                    tag: 'Calculated',
+                    tag: 'Calculado',
                   ),
                 if (a.ritmoFormatado != null)
                   _LinhaDetalhe(
-                    rotulo: 'Average Pace',
+                    rotulo: 'Ritmo Médio',
                     valor: a.ritmoFormatado!,
-                    tag: 'Calculated',
+                    tag: 'Calculado',
                   ),
                 if (a.bpmMedio != null)
                   _LinhaDetalhe(
-                    rotulo: 'Avg Heart Rate',
+                    rotulo: 'BPM Médio',
                     valor: '${a.bpmMedio} BPM',
                     tag: a.origem.rotuloCurto,
                   ),
                 if (a.bpmMaximo != null)
                   _LinhaDetalhe(
-                    rotulo: 'Max Heart Rate',
+                    rotulo: 'BPM Máximo',
                     valor: '${a.bpmMaximo} BPM',
                     tag: a.origem.rotuloCurto,
                   ),
                 if (a.calorias != null)
                   _LinhaDetalhe(
-                    rotulo: 'Calories',
+                    rotulo: 'Calorias',
                     valor: '${a.calorias} Kcal',
                     tag: a.origem.rotuloCurto,
                   ),
                 if (a.localizacao != null && a.localizacao!.temDados)
                   _LinhaDetalhe(
-                    rotulo: 'Location',
+                    rotulo: 'Localização',
                     valor: a.localizacao!.nomeLocal ??
                         '${a.localizacao!.latitude!.toStringAsFixed(4)}, ${a.localizacao!.longitude!.toStringAsFixed(4)}',
-                    tag: a.localizacao!.temCoordenadas ? 'GPS Coords' : 'Manual',
+                    tag: a.localizacao!.temCoordenadas ? 'Coords GPS' : 'Manual',
                   ),
                 if (a.modalidade == ModalidadeAtividade.weightTraining) ...[
                   _LinhaDetalhe(
-                    rotulo: 'Total Volume',
+                    rotulo: 'Volume Total',
                     valor: '${Formatadores.milhar(a.volumeTotalKg.round())} kg',
-                    tag: 'Calculated',
+                    tag: 'Calculado',
                   ),
                   _LinhaDetalhe(
-                    rotulo: 'Sets / Reps',
-                    valor: '${a.totalSeries} sets · ${a.totalRepeticoes} reps',
-                    tag: 'Calculated',
+                    rotulo: 'Séries / Reps',
+                    valor: '${a.totalSeries} séries · ${a.totalRepeticoes} reps',
+                    tag: 'Calculado',
                   ),
                   const SizedBox(height: 10),
                   for (final ex in a.exerciciosMusculacao)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 6),
                       child: Text(
-                        '• ${ex.nome}: ${ex.series}x${ex.repeticoes} @ ${Formatadores.decimal(ex.pesoKg)} kg (rest ${ex.descansoSegundos}s)',
+                        '• ${ex.nome}: ${ex.series}x${ex.repeticoes} @ ${Formatadores.decimal(ex.pesoKg)} kg (descanso ${ex.descansoSegundos}s)',
                         style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 13,
@@ -225,9 +225,9 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                 ],
                 if (a.modalidade == ModalidadeAtividade.dynamicExercises) ...[
                   _LinhaDetalhe(
-                    rotulo: 'Sets / Reps',
-                    valor: '${a.totalSeries} sets · ${a.totalRepeticoes} reps',
-                    tag: 'Calculated',
+                    rotulo: 'Séries / Reps',
+                    valor: '${a.totalSeries} séries · ${a.totalRepeticoes} reps',
+                    tag: 'Calculado',
                   ),
                   const SizedBox(height: 10),
                   for (final ex in a.exerciciosDinamicos)
@@ -243,14 +243,14 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                     ),
                 ],
                 _LinhaDetalhe(
-                  rotulo: 'Ranking Eligibility',
-                  valor: a.elegivelRanking ? 'Eligible (Verified)' : 'Not eligible (Manual)',
-                  tag: 'Rule',
+                  rotulo: 'Elegibilidade no Ranking',
+                  valor: a.elegivelRanking ? 'Elegível (Verificado)' : 'Não elegível (Manual)',
+                  tag: 'Regra',
                 ),
                 if (a.observacoes != null && a.observacoes!.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   const Text(
-                    'Notes',
+                    'Observações',
                     style: TextStyle(
                       color: CoresMalha.textoSecundario,
                       fontSize: 12,
@@ -274,7 +274,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                             _editar(a);
                           },
                           icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: const Text('Edit'),
+                          label: const Text('Editar'),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -292,7 +292,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                             _excluir(a);
                           },
                           icon: const Icon(Icons.delete_outline, size: 18),
-                          label: const Text('Delete'),
+                          label: const Text('Excluir'),
                         ),
                       ),
                     ],
@@ -315,7 +315,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
         foregroundColor: Colors.white,
         centerTitle: true,
         title: const Text(
-          'Activity History',
+          'Histórico de Atividades',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
       ),
@@ -333,7 +333,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                 child: Padding(
                   padding: EdgeInsets.all(24),
                   child: Text(
-                    'Could not load your activity history.',
+                    'Não foi possível carregar seu histórico de atividades.',
                     style: TextStyle(color: CoresMalha.textoSecundario),
                   ),
                 ),
@@ -364,7 +364,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                       ),
                       const SizedBox(height: 16),
                       const Text(
-                        'No activities logged yet',
+                        'Nenhuma atividade registrada ainda',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 17,
@@ -373,7 +373,7 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Your recorded runs, rides, weight training and dynamic workouts will appear here.',
+                        'Suas corridas, pedaladas, treinos de musculação e exercícios dinâmicos aparecerão aqui.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: CoresMalha.textoSecundario,
@@ -439,9 +439,9 @@ class _CardHistorico extends StatelessWidget {
           ? '${Formatadores.decimal(atividade.velocidadeMediaKmh!, casas: 1)} km/h'
           : '--',
       ModalidadeAtividade.weightTraining =>
-        '${atividade.totalSeries} sets · ${atividade.totalRepeticoes} reps',
+        '${atividade.totalSeries} séries · ${atividade.totalRepeticoes} reps',
       ModalidadeAtividade.dynamicExercises =>
-        '${atividade.totalSeries} sets · ${atividade.exerciciosDinamicos.length} ex.',
+        '${atividade.totalSeries} séries · ${atividade.exerciciosDinamicos.length} ex.',
     };
 
     return CartaoMalha(
@@ -518,11 +518,11 @@ class _CardHistorico extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  _MiniDado(rotulo: 'Volume / Dist', valor: principal),
+                  _MiniDado(rotulo: 'Volume / Dist.', valor: principal),
                   const SizedBox(width: 12),
-                  _MiniDado(rotulo: 'Duration', valor: atividade.duracaoFormatada),
+                  _MiniDado(rotulo: 'Duração', valor: atividade.duracaoFormatada),
                   const SizedBox(width: 12),
-                  _MiniDado(rotulo: 'Indicator', valor: indicador),
+                  _MiniDado(rotulo: 'Indicador', valor: indicador),
                 ],
               ),
               if (aoEditar != null || aoExcluir != null) ...[
@@ -541,7 +541,7 @@ class _CardHistorico extends StatelessWidget {
                           color: CoresMalha.verdeNeon,
                         ),
                         label: const Text(
-                          'Edit',
+                          'Editar',
                           style: TextStyle(
                             color: CoresMalha.verdeNeon,
                             fontSize: 12.5,
@@ -557,7 +557,7 @@ class _CardHistorico extends StatelessWidget {
                           color: CoresMalha.vermelhoCoracao,
                         ),
                         label: const Text(
-                          'Delete',
+                          'Excluir',
                           style: TextStyle(
                             color: CoresMalha.vermelhoCoracao,
                             fontSize: 12.5,

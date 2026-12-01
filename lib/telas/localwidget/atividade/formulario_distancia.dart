@@ -22,8 +22,8 @@ class FormularioDistancia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tituloSecao = modalidade == ModalidadeAtividade.running
-        ? 'RUNNING ACTIVITY DETAILS'
-        : 'CYCLING ACTIVITY DETAILS';
+        ? 'DETALHES DA CORRIDA'
+        : 'DETALHES DO CICLISMO';
 
     return CartaoMalha(
       child: Column(
@@ -51,7 +51,7 @@ class FormularioDistancia extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Distance',
+            rotulo: 'Distância',
             dica: '5.2',
             unidade: 'km',
             icone: Icons.straighten_rounded,
@@ -63,7 +63,7 @@ class FormularioDistancia extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           const Text(
-            'Duration',
+            'Duração',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -75,7 +75,7 @@ class FormularioDistancia extends StatelessWidget {
             children: [
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Minutes',
+                  rotulo: 'Minutos',
                   dica: '32',
                   unidade: 'min',
                   icone: Icons.timer_outlined,
@@ -87,9 +87,9 @@ class FormularioDistancia extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Seconds',
+                  rotulo: 'Segundos',
                   dica: '15',
-                  unidade: 'sec',
+                  unidade: 'seg',
                   controlador: controle.duracaoSegController,
                   teclado: TextInputType.number,
                   formatadores: [
@@ -105,7 +105,7 @@ class FormularioDistancia extends StatelessWidget {
             children: [
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Avg Heart Rate',
+                  rotulo: 'BPM Médio',
                   dica: '143',
                   unidade: 'BPM',
                   icone: Icons.favorite_border,
@@ -121,7 +121,7 @@ class FormularioDistancia extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Max Heart Rate',
+                  rotulo: 'BPM Máximo',
                   dica: '172',
                   unidade: 'BPM',
                   opcional: true,
@@ -137,7 +137,7 @@ class FormularioDistancia extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Calories',
+            rotulo: 'Calorias',
             dica: '412',
             unidade: 'Kcal',
             icone: Icons.local_fire_department_outlined,
@@ -151,8 +151,8 @@ class FormularioDistancia extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Notes',
-            dica: 'How did the session feel? Terrain, weather, pacing...',
+            rotulo: 'Observações',
+            dica: 'Como foi o treino? Terreno, clima, ritmo...',
             opcional: true,
             maxLinhas: 3,
             controlador: controle.observacoesController,

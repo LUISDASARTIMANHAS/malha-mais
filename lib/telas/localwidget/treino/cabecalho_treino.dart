@@ -19,7 +19,7 @@ class CabecalhoTreino extends StatelessWidget {
       children: [
         IconButton(
           onPressed: aoVoltar,
-          tooltip: 'Back',
+          tooltip: 'Voltar',
           icon: const Icon(
             Icons.chevron_left_rounded,
             color: Colors.white,
@@ -28,7 +28,7 @@ class CabecalhoTreino extends StatelessWidget {
         ),
         const Expanded(
           child: Text(
-            'Workout',
+            'Treino',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
@@ -40,7 +40,7 @@ class CabecalhoTreino extends StatelessWidget {
         ),
         IconButton(
           onPressed: aoAbrirConfiguracoes,
-          tooltip: 'Workout settings',
+          tooltip: 'Configurações do treino',
           icon: const Icon(
             Icons.tune_rounded,
             color: Colors.white,

@@ -48,7 +48,7 @@ class CardMapaLocalizacoes extends StatelessWidget {
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
-                      'Activity Locations Map',
+                      'Mapa de Localizações',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -57,7 +57,7 @@ class CardMapaLocalizacoes extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${comCoordenadas.length} pinned',
+                    '${comCoordenadas.length} marcados',
                     style: const TextStyle(
                       color: CoresMalha.textoSecundario,
                       fontSize: 12,
@@ -68,7 +68,7 @@ class CardMapaLocalizacoes extends StatelessWidget {
               const SizedBox(height: 12),
               if (comCoordenadas.isEmpty && apenasNome.isEmpty)
                 const Text(
-                  'No locations recorded yet. Add a place name or GPS coordinates when logging a workout to plot your training spots here.',
+                  'Nenhuma localização registrada ainda. Adicione um nome de local ou coordenadas GPS ao registrar um treino para exibir seus pontos aqui.',
                   style: TextStyle(
                     color: CoresMalha.textoSecundario,
                     fontSize: 13,
@@ -129,7 +129,7 @@ class CardMapaLocalizacoes extends StatelessWidget {
                 if (apenasNome.isNotEmpty) ...[
                   if (comCoordenadas.isNotEmpty) const SizedBox(height: 6),
                   const Text(
-                    'Named Places (no GPS coordinates)',
+                    'Locais Nomeados (sem coordenadas GPS)',
                     style: TextStyle(
                       color: CoresMalha.textoSecundario,
                       fontSize: 11.5,

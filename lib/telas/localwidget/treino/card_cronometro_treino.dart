@@ -33,7 +33,7 @@ class CardCronometroTreino extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Text(
-                'Duration',
+                'Duração',
                 style: TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
@@ -52,7 +52,7 @@ class CardCronometroTreino extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
-                    'PAUSED',
+                    'PAUSADO',
                     style: TextStyle(
                       color: CoresMalha.roxoNeon,
                       fontSize: 10,

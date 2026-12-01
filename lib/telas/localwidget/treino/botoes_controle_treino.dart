@@ -24,8 +24,8 @@ class BotoesControleTreino extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rotuloPrincipal = encerrado
-        ? 'Restart'
-        : (pausado ? 'Resume' : 'Pause');
+        ? 'Reiniciar'
+        : (pausado ? 'Retomar' : 'Pausar');
     final iconePrincipal = encerrado
         ? Icons.replay_rounded
         : (pausado ? Icons.play_arrow_rounded : Icons.pause_rounded);
@@ -94,7 +94,7 @@ class BotoesControleTreino extends StatelessWidget {
                   const SizedBox(width: 9),
                   Flexible(
                     child: Text(
-                      'Stop Workout',
+                      'Encerrar Treino',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: encerrado

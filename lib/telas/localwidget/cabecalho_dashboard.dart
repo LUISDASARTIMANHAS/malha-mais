@@ -36,19 +36,19 @@ class CabecalhoDashboard extends StatelessWidget {
           children: [
             BotaoIconeRedondo(
               icone: Icons.menu,
-              dica: 'Open menu',
+              dica: 'Abrir menu',
               aoTocar: aoAbrirMenu,
             ),
             const Spacer(),
             BotaoIconeRedondo(
               icone: Icons.notifications_none,
-              dica: 'Notifications',
+              dica: 'Notificações',
               aoTocar: aoAbrirNotificacoes,
               mostrarBadge: temNotificacao,
             ),
             const SizedBox(width: 12),
             Tooltip(
-              message: 'Profile',
+              message: 'Perfil',
               child: GestureDetector(
                 onTap: aoAbrirPerfil,
                 child: Container(
@@ -73,7 +73,7 @@ class CabecalhoDashboard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          "Let's crush your goals today.",
+          'Vamos superar suas metas hoje.',
           style: tema.bodyMedium?.copyWith(color: CoresMalha.textoSecundario),
         ),
       ],

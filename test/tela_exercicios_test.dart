@@ -2,82 +2,98 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/servicos/servico_atividades.dart';
 import 'package:malhamais/telas/tela_exercicios.dart';
 import 'package:malhamais/util/tema/app_tema.dart';
 
+class _ServicoAtividadesStub implements ServicoAtividades {
+  _ServicoAtividadesStub(this._atividades);
+
+  final List<AtividadeFisica> _atividades;
+
+  @override
+  Stream<List<AtividadeFisica>> observarAtividades() =>
+      Stream.value(_atividades);
+
+  @override
+  Future<List<AtividadeFisica>> listarAtividades() async => _atividades;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
-  Widget construirTela() {
+  Widget construirTela([List<AtividadeFisica> atividades = const []]) {
     return MaterialApp(
       theme: AppTema.escuro(),
-      home: const TelaExercicios(),
+      home: TelaExercicios(servico: _ServicoAtividadesStub(atividades)),
     );
   }
 
-  testWidgets('exibe elementos principais da tela Workout', (tester) async {
-    await tester.pumpWidget(construirTela());
-
-    expect(find.text('Workout'), findsOneWidget);
-    expect(find.text('Running'), findsOneWidget);
-    expect(find.text('Cycling'), findsOneWidget);
-    expect(find.text('Weight Training'), findsOneWidget);
-    expect(find.text('Yoga'), findsOneWidget);
-
-    expect(find.text('Outdoor Run'), findsOneWidget);
-    expect(find.text('GPS'), findsOneWidget);
-    expect(find.text('5.2'), findsNWidgets(2));
-    expect(find.text('00:32:15'), findsNWidgets(2));
-    expect(find.text('412 Kcal'), findsOneWidget);
-    expect(find.text('143 BPM'), findsOneWidget);
-    expect(find.text('Duration'), findsNWidgets(2));
-    expect(find.text('Pause'), findsOneWidget);
-    expect(find.text('Stop Workout'), findsOneWidget);
-  });
-
-  testWidgets('atualiza cronometro, pausa, retoma e troca categoria',
+  testWidgets('exibe elementos principais da tela Exercícios em pt-BR',
       (tester) async {
     await tester.pumpWidget(construirTela());
+    await tester.pumpAndSettle();
 
-    // Avança 2 segundos com o treino ativo.
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('00:32:17'), findsNWidgets(2));
-
-    // Pausa e garante que o tempo não avança.
-    await tester.ensureVisible(find.text('Pause'));
-    await tester.tap(find.text('Pause'));
-    await tester.pump();
-    expect(find.text('Resume'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.text('00:32:17'), findsNWidgets(2));
-
-    // Retoma e continua de onde parou.
-    await tester.ensureVisible(find.text('Resume'));
-    await tester.tap(find.text('Resume'));
-    await tester.pump();
-    expect(find.text('Pause'), findsOneWidget);
-
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('00:32:18'), findsNWidgets(2));
-
-    // Troca de categoria para Cycling.
-    await tester.ensureVisible(find.text('Cycling'));
-    await tester.tap(find.text('Cycling'));
-    await tester.pump();
-    expect(find.text('Outdoor Ride'), findsOneWidget);
+    expect(find.text('Exercícios'), findsOneWidget);
+    expect(find.text('Registre sessões e acompanhe seu desempenho.'),
+        findsOneWidget);
+    expect(find.text('Registre seu treino'), findsOneWidget);
+    expect(find.text('Registrar Atividade'), findsOneWidget);
+    expect(find.text('REGISTRO RÁPIDO POR MODALIDADE'), findsOneWidget);
+    expect(find.text('Corrida'), findsOneWidget);
+    expect(find.text('Ciclismo'), findsOneWidget);
+    expect(find.text('Musculação'), findsOneWidget);
+    expect(find.text('Exercícios Dinâmicos'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('ATIVIDADES RECENTES'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('ATIVIDADES RECENTES'), findsOneWidget);
+    expect(find.text('Ver tudo'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(
+        'Nenhum treino registrado ainda. Toque em "Registrar Atividade" para gravar sua primeira sessão.',
+      ),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Nenhum treino registrado ainda. Toque em "Registrar Atividade" para gravar sua primeira sessão.',
+      ),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('Stop Workout solicita confirmacao e encerra treino',
+  testWidgets('exibe atividades recentes quando retornadas do Firestore',
       (tester) async {
-    await tester.pumpWidget(construirTela());
+    final atividade = AtividadeFisica(
+      id: '1',
+      usuarioId: 'u1',
+      modalidade: ModalidadeAtividade.running,
+      origem: OrigemAtividade.manual,
+      dataAtividade: DateTime(2026, 5, 24),
+      criadoEm: DateTime(2026, 5, 24),
+      duracaoSegundos: 1800,
+      distanciaKm: 5.0,
+    );
 
-    await tester.ensureVisible(find.text('Stop Workout'));
-    await tester.tap(find.text('Stop Workout'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(construirTela([atividade]));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Stop Workout?'), findsOneWidget);
-    await tester.tap(find.text('Stop'));
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.scrollUntilVisible(
+      find.textContaining('5.00 km'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
 
-    expect(find.text('Restart'), findsOneWidget);
+    expect(find.text('Corrida'), findsNWidgets(2));
+    expect(find.textContaining('5.00 km'), findsOneWidget);
   });
 }

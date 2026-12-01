@@ -13,14 +13,16 @@ import 'package:malhamais/util/widget/fundo_brilho.dart';
 /// Aba de treinos: acesso direto ao registro de atividades, atalhos por
 /// modalidade e atividades recentes.
 class TelaExercicios extends StatefulWidget {
-  const TelaExercicios({super.key});
+  const TelaExercicios({super.key, this.servico});
+
+  final ServicoAtividades? servico;
 
   @override
   State<TelaExercicios> createState() => _TelaExerciciosState();
 }
 
 class _TelaExerciciosState extends State<TelaExercicios> {
-  final _servico = ServicoAtividades();
+  late final ServicoAtividades _servico = widget.servico ?? ServicoAtividades();
 
   void _abrirRegistro([ModalidadeAtividade? modalidade]) {
     Navigator.of(context).push(
@@ -53,7 +55,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Workouts',
+                          'Exercícios',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 24,
@@ -62,7 +64,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Log sessions and track your performance.',
+                          'Registre sessões e acompanhe seu desempenho.',
                           style: TextStyle(
                             color: CoresMalha.textoSecundario,
                             fontSize: 13,
@@ -73,7 +75,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                   ),
                   IconButton(
                     onPressed: _abrirHistorico,
-                    tooltip: 'Activity History',
+                    tooltip: 'Histórico de Atividades',
                     style: IconButton.styleFrom(
                       backgroundColor: CoresMalha.cartao,
                       foregroundColor: Colors.white,
@@ -113,7 +115,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Record your workout',
+                                'Registre seu treino',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 16.5,
@@ -122,7 +124,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                               ),
                               SizedBox(height: 2),
                               Text(
-                                'Log your activity and track your progress.',
+                                'Anote sua atividade e acompanhe seu progresso.',
                                 style: TextStyle(
                                   color: CoresMalha.textoSecundario,
                                   fontSize: 12.5,
@@ -146,7 +148,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                       onPressed: () => _abrirRegistro(),
                       icon: const Icon(Icons.add_rounded),
                       label: const Text(
-                        'Register Activity',
+                        'Registrar Atividade',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
@@ -158,7 +160,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
               ),
               const SizedBox(height: 20),
               const Text(
-                'QUICK LOG BY MODALITY',
+                'REGISTRO RÁPIDO POR MODALIDADE',
                 style: TextStyle(
                   color: CoresMalha.textoSecundario,
                   fontSize: 11,
@@ -231,7 +233,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   const Text(
-                    'RECENT ACTIVITIES',
+                    'ATIVIDADES RECENTES',
                     style: TextStyle(
                       color: CoresMalha.textoSecundario,
                       fontSize: 11,
@@ -242,7 +244,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                   TextButton(
                     onPressed: _abrirHistorico,
                     child: const Text(
-                      'See all',
+                      'Ver tudo',
                       style: TextStyle(
                         color: CoresMalha.verdeNeon,
                         fontSize: 12.5,
@@ -278,7 +280,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                           const SizedBox(width: 12),
                           const Expanded(
                             child: Text(
-                              'No workouts logged yet. Tap "Register Activity" to record your first session.',
+                              'Nenhum treino registrado ainda. Toque em "Registrar Atividade" para gravar sua primeira sessão.',
                               style: TextStyle(
                                 color: CoresMalha.textoSecundario,
                                 fontSize: 13,

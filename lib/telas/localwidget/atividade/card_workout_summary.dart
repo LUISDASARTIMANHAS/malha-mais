@@ -26,7 +26,7 @@ class CardWorkoutSummary extends StatelessWidget {
             children: [
               const Expanded(
                 child: Text(
-                  'Workout Summary',
+                  'Resumo do Treino',
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -45,7 +45,7 @@ class CardWorkoutSummary extends StatelessWidget {
                   border: Border.all(color: CoresMalha.borda),
                 ),
                 child: Text(
-                  'Source: ${controle.origem.rotuloCurto}',
+                  'Origem: ${controle.origem.rotuloCurto}',
                   style: const TextStyle(
                     color: CoresMalha.textoSecundario,
                     fontSize: 11,
@@ -88,36 +88,36 @@ class CardWorkoutSummary extends StatelessWidget {
       case ModalidadeAtividade.running:
         return [
           _MetricaResumo(
-            rotulo: 'Total Distance',
+            rotulo: 'Distância Total',
             valor: distTexto,
             icone: Icons.straighten_rounded,
             cor: CoresMalha.verdeEsmeralda,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Duration',
+            rotulo: 'Duração',
             valor: duracaoTexto,
             icone: Icons.timer_outlined,
             cor: CoresMalha.roxoNeon,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Average Speed',
+            rotulo: 'Velocidade Média',
             valor: velTexto,
             icone: Icons.speed_rounded,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           _MetricaResumo(
-            rotulo: 'Average Pace',
+            rotulo: 'Ritmo Médio',
             valor: ritmoTexto,
             icone: Icons.directions_run,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           if (controle.bpmMedio != null)
             _MetricaResumo(
-              rotulo: 'Avg Heart Rate',
+              rotulo: 'BPM Médio',
               valor: '${controle.bpmMedio} BPM',
               icone: Icons.favorite_border,
               cor: CoresMalha.vermelhoCoracao,
@@ -125,7 +125,7 @@ class CardWorkoutSummary extends StatelessWidget {
             ),
           if (controle.calorias != null)
             _MetricaResumo(
-              rotulo: 'Calories',
+              rotulo: 'Calorias',
               valor: '${controle.calorias} Kcal',
               icone: Icons.local_fire_department_outlined,
               cor: CoresMalha.verdeNeon,
@@ -136,29 +136,29 @@ class CardWorkoutSummary extends StatelessWidget {
       case ModalidadeAtividade.cycling:
         return [
           _MetricaResumo(
-            rotulo: 'Total Distance',
+            rotulo: 'Distância Total',
             valor: distTexto,
             icone: Icons.directions_bike,
             cor: CoresMalha.verdeEsmeralda,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Duration',
+            rotulo: 'Duração',
             valor: duracaoTexto,
             icone: Icons.timer_outlined,
             cor: CoresMalha.roxoNeon,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Average Speed',
+            rotulo: 'Velocidade Média',
             valor: velTexto,
             icone: Icons.speed_rounded,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           if (controle.bpmMedio != null)
             _MetricaResumo(
-              rotulo: 'Avg Heart Rate',
+              rotulo: 'BPM Médio',
               valor: '${controle.bpmMedio} BPM',
               icone: Icons.favorite_border,
               cor: CoresMalha.vermelhoCoracao,
@@ -166,7 +166,7 @@ class CardWorkoutSummary extends StatelessWidget {
             ),
           if (controle.calorias != null)
             _MetricaResumo(
-              rotulo: 'Calories',
+              rotulo: 'Calorias',
               valor: '${controle.calorias} Kcal',
               icone: Icons.local_fire_department_outlined,
               cor: CoresMalha.verdeNeon,
@@ -177,37 +177,37 @@ class CardWorkoutSummary extends StatelessWidget {
       case ModalidadeAtividade.weightTraining:
         return [
           _MetricaResumo(
-            rotulo: 'Total Volume',
+            rotulo: 'Volume Total',
             valor:
                 '${Formatadores.milhar(controle.volumeTotalKg.round())} kg',
             icone: Icons.fitness_center,
             cor: CoresMalha.roxoNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           _MetricaResumo(
-            rotulo: 'Duration',
+            rotulo: 'Duração',
             valor: duracaoTexto,
             icone: Icons.timer_outlined,
             cor: CoresMalha.verdeEsmeralda,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Total Sets',
+            rotulo: 'Total de Séries',
             valor: '${controle.totalSeries}',
             icone: Icons.repeat_rounded,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           _MetricaResumo(
-            rotulo: 'Total Reps',
+            rotulo: 'Total de Reps',
             valor: '${controle.totalRepeticoes}',
             icone: Icons.bolt,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           if (controle.calorias != null)
             _MetricaResumo(
-              rotulo: 'Calories',
+              rotulo: 'Calorias',
               valor: '${controle.calorias} Kcal',
               icone: Icons.local_fire_department_outlined,
               cor: CoresMalha.verdeNeon,
@@ -218,36 +218,36 @@ class CardWorkoutSummary extends StatelessWidget {
       case ModalidadeAtividade.dynamicExercises:
         return [
           _MetricaResumo(
-            rotulo: 'Exercises',
+            rotulo: 'Exercícios',
             valor: '${controle.exerciciosDinamicos.length}',
             icone: Icons.list_alt_rounded,
             cor: CoresMalha.verdeEsmeralda,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Duration',
+            rotulo: 'Duração',
             valor: duracaoTexto,
             icone: Icons.timer_outlined,
             cor: CoresMalha.roxoNeon,
             origemDado: 'Manual',
           ),
           _MetricaResumo(
-            rotulo: 'Total Sets',
+            rotulo: 'Total de Séries',
             valor: '${controle.totalSeries}',
             icone: Icons.repeat_rounded,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           _MetricaResumo(
-            rotulo: 'Total Reps',
+            rotulo: 'Total de Reps',
             valor: '${controle.totalRepeticoes}',
             icone: Icons.bolt,
             cor: CoresMalha.verdeNeon,
-            origemDado: 'Calculated',
+            origemDado: 'Calculado',
           ),
           if (controle.calorias != null)
             _MetricaResumo(
-              rotulo: 'Calories',
+              rotulo: 'Calorias',
               valor: '${controle.calorias} Kcal',
               icone: Icons.local_fire_department_outlined,
               cor: CoresMalha.verdeNeon,
@@ -311,7 +311,7 @@ class _TileResumo extends StatelessWidget {
               Text(
                 metrica.origemDado,
                 style: TextStyle(
-                  color: metrica.origemDado == 'Calculated'
+                  color: metrica.origemDado == 'Calculado'
                       ? CoresMalha.verdeNeon.withValues(alpha: 0.8)
                       : CoresMalha.textoSecundario.withValues(alpha: 0.7),
                   fontSize: 9.5,

@@ -52,7 +52,7 @@ class SecaoConquistas extends StatelessWidget {
           children: [
             const Expanded(
               child: Text(
-                'Achievements',
+                'Conquistas',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -69,7 +69,7 @@ class SecaoConquistas extends StatelessWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               child: const Text(
-                'View All',
+                'Ver Todas',
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w500,

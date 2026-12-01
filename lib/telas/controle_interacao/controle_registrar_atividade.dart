@@ -277,80 +277,80 @@ class ControleRegistrarAtividade extends ChangeNotifier {
 
   String? validar() {
     if (_origem == OrigemAtividade.dispositivo) {
-      return 'Device / GPS integrations are not connected yet. Switch to Manual Entry to log your workout.';
+      return 'As integrações com dispositivo / GPS ainda não estão conectadas. Mude para Entrada Manual para registrar seu treino.';
     }
 
     final agora = DateTime.now();
     final fimHoje = DateTime(agora.year, agora.month, agora.day, 23, 59, 59);
     if (_dataAtividade.isAfter(fimHoje)) {
-      return 'Activity date cannot be in the future.';
+      return 'A data da atividade não pode ser no futuro.';
     }
 
     if (duracaoSegController.text.trim().isNotEmpty &&
         (_segundosInformados < 0 || _segundosInformados >= 60)) {
-      return 'Duration seconds must be between 0 and 59.';
+      return 'Os segundos de duração devem estar entre 0 e 59.';
     }
 
     if (_modalidade == ModalidadeAtividade.running ||
         _modalidade == ModalidadeAtividade.cycling) {
       final d = distanciaKm;
       if (d == null || d <= 0) {
-        return 'Please enter a valid distance greater than 0 km.';
+        return 'Informe uma distância válida maior que 0 km.';
       }
       if (duracaoTotalSegundos <= 0) {
-        return 'Please enter a valid duration greater than 0.';
+        return 'Informe uma duração válida maior que 0.';
       }
     } else if (_modalidade == ModalidadeAtividade.weightTraining) {
       if (_exerciciosMusculacao.isEmpty) {
-        return 'Add at least one exercise to your weight training session.';
+        return 'Adicione pelo menos um exercício ao treino de musculação.';
       }
       if (duracaoTotalSegundos <= 0) {
-        return 'Please enter the total session duration.';
+        return 'Informe a duração total da sessão.';
       }
     } else if (_modalidade == ModalidadeAtividade.dynamicExercises) {
       if (_exerciciosDinamicos.isEmpty) {
-        return 'Add at least one dynamic exercise.';
+        return 'Adicione pelo menos um exercício dinâmico.';
       }
       if (duracaoTotalSegundos <= 0) {
-        return 'Please enter the session duration or exercise duration.';
+        return 'Informe a duração da sessão ou do exercício.';
       }
     }
 
     final avgHr = bpmMedio;
     if (bpmMedioController.text.trim().isNotEmpty &&
         (avgHr == null || avgHr < 30 || avgHr > 240)) {
-      return 'Average heart rate must be between 30 and 240 BPM.';
+      return 'A frequência cardíaca média deve estar entre 30 e 240 BPM.';
     }
 
     final maxHr = bpmMaximo;
     if (bpmMaximoController.text.trim().isNotEmpty &&
         (maxHr == null || maxHr < 30 || maxHr > 250)) {
-      return 'Maximum heart rate must be between 30 and 250 BPM.';
+      return 'A frequência cardíaca máxima deve estar entre 30 e 250 BPM.';
     }
 
     if (avgHr != null && maxHr != null && maxHr < avgHr) {
-      return 'Maximum heart rate cannot be lower than average heart rate.';
+      return 'A frequência cardíaca máxima não pode ser menor que a média.';
     }
 
     final kcal = calorias;
     if (caloriasController.text.trim().isNotEmpty &&
         (kcal == null || kcal <= 0)) {
-      return 'Calories must be greater than 0 Kcal.';
+      return 'As calorias devem ser maiores que 0 Kcal.';
     }
 
     final latTexto = latitudeController.text.trim();
     final lonTexto = longitudeController.text.trim();
     if (latTexto.isNotEmpty != lonTexto.isNotEmpty) {
-      return 'Enter both latitude and longitude, or leave both empty.';
+      return 'Informe latitude e longitude juntas, ou deixe ambas em branco.';
     }
     if (latTexto.isNotEmpty) {
       final lat = latitude;
       final lon = longitude;
       if (lat == null || lat < -90 || lat > 90) {
-        return 'Latitude must be between -90 and 90.';
+        return 'A latitude deve estar entre -90 e 90.';
       }
       if (lon == null || lon < -180 || lon > 180) {
-        return 'Longitude must be between -180 and 180.';
+        return 'A longitude deve estar entre -180 e 180.';
       }
     }
 
@@ -359,7 +359,7 @@ class ControleRegistrarAtividade extends ChangeNotifier {
 
   Future<ResultadoAtividade> salvar() async {
     if (_salvando) {
-      return const ResultadoAtividade.erro('Saving in progress.');
+      return const ResultadoAtividade.erro('Salvamento em andamento.');
     }
 
     final erro = validar();

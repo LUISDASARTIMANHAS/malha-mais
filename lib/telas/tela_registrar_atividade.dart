@@ -75,8 +75,8 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                 Expanded(
                   child: Text(
                     _controle.modoEdicao
-                        ? 'Activity updated successfully!'
-                        : 'Activity saved! +$pts pts added to your progress.',
+                        ? 'Atividade atualizada com sucesso!'
+                        : 'Atividade salva! +$pts pts adicionados ao seu progresso.',
                     style: const TextStyle(color: Colors.white),
                   ),
                 ),
@@ -120,8 +120,8 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                 children: [
                   _CabecalhoRegistro(
                     titulo: _controle.modoEdicao
-                        ? 'Edit Activity'
-                        : 'Register Activity',
+                        ? 'Editar Atividade'
+                        : 'Registrar Atividade',
                     aoVoltar: () => Navigator.of(context).maybePop(),
                     aoAbrirHistorico: _abrirHistorico,
                   ),
@@ -132,7 +132,7 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Record your workout',
+                            'Registre seu treino',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 22,
@@ -142,7 +142,7 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                           ),
                           const SizedBox(height: 4),
                           const Text(
-                            'Log your activity and track your progress.',
+                            'Anote sua atividade e acompanhe seu progresso.',
                             style: TextStyle(
                               color: CoresMalha.textoSecundario,
                               fontSize: 13.5,
@@ -245,8 +245,8 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                                     )
                                   : Text(
                                       _controle.modoEdicao
-                                          ? 'Update Activity'
-                                          : 'Save Activity',
+                                          ? 'Atualizar Atividade'
+                                          : 'Salvar Atividade',
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w800,
@@ -266,7 +266,7 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                                   ? null
                                   : () => Navigator.of(context).maybePop(),
                               child: const Text(
-                                'Cancel',
+                                'Cancelar',
                                 style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w600,
@@ -307,7 +307,7 @@ class _CabecalhoRegistro extends StatelessWidget {
         children: [
           _BotaoCabecalho(
             icone: Icons.arrow_back_ios_new_rounded,
-            tooltip: 'Back',
+            tooltip: 'Voltar',
             aoTocar: aoVoltar,
           ),
           Expanded(
@@ -323,7 +323,7 @@ class _CabecalhoRegistro extends StatelessWidget {
           ),
           _BotaoCabecalho(
             icone: Icons.history_rounded,
-            tooltip: 'Activity History',
+            tooltip: 'Histórico de Atividades',
             aoTocar: aoAbrirHistorico,
           ),
         ],

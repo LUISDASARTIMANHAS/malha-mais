@@ -71,7 +71,7 @@ class FormularioMusculacao extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     const Text(
-                      'Add Exercise',
+                      'Adicionar Exercício',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -80,8 +80,8 @@ class FormularioMusculacao extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     CampoEscuroAtividade(
-                      rotulo: 'Exercise Name',
-                      dica: 'e.g. Bench Press, Squat...',
+                      rotulo: 'Nome do Exercício',
+                      dica: 'ex.: Supino Reto, Agachamento...',
                       controlador: nomeCtrl,
                     ),
                     const SizedBox(height: 12),
@@ -89,7 +89,7 @@ class FormularioMusculacao extends StatelessWidget {
                       children: [
                         Expanded(
                           child: CampoEscuroAtividade(
-                            rotulo: 'Sets',
+                            rotulo: 'Séries',
                             dica: '3',
                             controlador: seriesCtrl,
                             teclado: TextInputType.number,
@@ -101,7 +101,7 @@ class FormularioMusculacao extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: CampoEscuroAtividade(
-                            rotulo: 'Reps / set',
+                            rotulo: 'Reps / série',
                             dica: '12',
                             controlador: repsCtrl,
                             teclado: TextInputType.number,
@@ -117,7 +117,7 @@ class FormularioMusculacao extends StatelessWidget {
                       children: [
                         Expanded(
                           child: CampoEscuroAtividade(
-                            rotulo: 'Weight',
+                            rotulo: 'Carga',
                             dica: '40',
                             unidade: 'kg',
                             controlador: pesoCtrl,
@@ -134,9 +134,9 @@ class FormularioMusculacao extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: CampoEscuroAtividade(
-                            rotulo: 'Rest Time',
+                            rotulo: 'Descanso',
                             dica: '60',
-                            unidade: 'sec',
+                            unidade: 'seg',
                             controlador: descansoCtrl,
                             teclado: TextInputType.number,
                             formatadores: [
@@ -177,25 +177,25 @@ class FormularioMusculacao extends StatelessWidget {
 
                           if (nome.isEmpty) {
                             setModalState(
-                              () => erroLocal = 'Enter the exercise name.',
+                              () => erroLocal = 'Informe o nome do exercício.',
                             );
                             return;
                           }
                           if (series == null || series <= 0) {
                             setModalState(
-                              () => erroLocal = 'Sets must be greater than 0.',
+                              () => erroLocal = 'Séries deve ser maior que 0.',
                             );
                             return;
                           }
                           if (reps == null || reps <= 0) {
                             setModalState(
-                              () => erroLocal = 'Reps must be greater than 0.',
+                              () => erroLocal = 'Repetições deve ser maior que 0.',
                             );
                             return;
                           }
                           if (peso == null || peso < 0) {
                             setModalState(
-                              () => erroLocal = 'Enter a valid weight in kg.',
+                              () => erroLocal = 'Informe um peso válido em kg.',
                             );
                             return;
                           }
@@ -211,7 +211,7 @@ class FormularioMusculacao extends StatelessWidget {
                           );
                         },
                         child: const Text(
-                          'Add to Session',
+                          'Adicionar à Sessão',
                           style: TextStyle(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -243,7 +243,7 @@ class FormularioMusculacao extends StatelessWidget {
               Icon(Icons.fitness_center, color: CoresMalha.roxoNeon, size: 18),
               SizedBox(width: 8),
               Text(
-                'WEIGHT TRAINING SESSION',
+                'TREINO DE MUSCULAÇÃO',
                 style: TextStyle(
                   color: CoresMalha.textoSecundario,
                   fontSize: 11,
@@ -260,7 +260,7 @@ class FormularioMusculacao extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           const Text(
-            'Total Session Duration',
+            'Duração Total da Sessão',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -272,7 +272,7 @@ class FormularioMusculacao extends StatelessWidget {
             children: [
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Minutes',
+                  rotulo: 'Minutos',
                   dica: '50',
                   unidade: 'min',
                   icone: Icons.timer_outlined,
@@ -284,9 +284,9 @@ class FormularioMusculacao extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: CampoEscuroAtividade(
-                  rotulo: 'Seconds',
+                  rotulo: 'Segundos',
                   dica: '00',
-                  unidade: 'sec',
+                  unidade: 'seg',
                   controlador: controle.duracaoSegController,
                   teclado: TextInputType.number,
                   formatadores: [
@@ -302,7 +302,7 @@ class FormularioMusculacao extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                'Quick Add Exercise',
+                'Adição Rápida de Exercício',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -317,7 +317,7 @@ class FormularioMusculacao extends StatelessWidget {
                   color: CoresMalha.verdeNeon,
                 ),
                 label: const Text(
-                  'Custom',
+                  'Personalizado',
                   style: TextStyle(
                     color: CoresMalha.verdeNeon,
                     fontWeight: FontWeight.w600,
@@ -354,7 +354,7 @@ class FormularioMusculacao extends StatelessWidget {
           if (lista.isNotEmpty) ...[
             const SizedBox(height: 16),
             const Text(
-              'Session Exercises',
+              'Exercícios da Sessão',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 13,
@@ -372,7 +372,7 @@ class FormularioMusculacao extends StatelessWidget {
           ],
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Calories',
+            rotulo: 'Calorias',
             dica: '320',
             unidade: 'Kcal',
             icone: Icons.local_fire_department_outlined,
@@ -383,8 +383,8 @@ class FormularioMusculacao extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           CampoEscuroAtividade(
-            rotulo: 'Notes',
-            dica: 'Load progression, PRs, fatigue...',
+            rotulo: 'Observações',
+            dica: 'Progressão de carga, recordes, fadiga...',
             opcional: true,
             maxLinhas: 2,
             controlador: controle.observacoesController,
@@ -444,7 +444,7 @@ class _ItemMusculacao extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${exercicio.series}x${exercicio.repeticoes} · ${Formatadores.decimal(exercicio.pesoKg)} kg · Rest ${exercicio.descansoSegundos}s · Vol ${Formatadores.decimal(exercicio.volumeTotal, casas: 0)} kg',
+                  '${exercicio.series}x${exercicio.repeticoes} · ${Formatadores.decimal(exercicio.pesoKg)} kg · Descanso ${exercicio.descansoSegundos}s · Vol ${Formatadores.decimal(exercicio.volumeTotal, casas: 0)} kg',
                   style: const TextStyle(
                     color: CoresMalha.textoSecundario,
                     fontSize: 11.5,
@@ -460,7 +460,7 @@ class _ItemMusculacao extends StatelessWidget {
               color: CoresMalha.textoSecundario,
               size: 19,
             ),
-            tooltip: 'Remove',
+            tooltip: 'Remover',
           ),
         ],
       ),

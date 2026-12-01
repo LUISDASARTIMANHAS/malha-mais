@@ -19,7 +19,7 @@ class CardResumoAtividade extends StatelessWidget {
     return CartaoMalha(
       child: Column(
         children: [
-          const TituloSecao(titulo: 'Activity Summary'),
+          const TituloSecao(titulo: 'Resumo de Atividades'),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -29,7 +29,7 @@ class CardResumoAtividade extends StatelessWidget {
                   cor: CoresMalha.verdeEsmeralda,
                   valor: Formatadores.decimal(resumo.distanciaKm),
                   unidade: 'km',
-                  rotulo: 'Distance',
+                  rotulo: 'Distância',
                 ),
               ),
               const SizedBox(width: 10),
@@ -39,7 +39,7 @@ class CardResumoAtividade extends StatelessWidget {
                   cor: CoresMalha.verdeNeon,
                   valor: '${resumo.caloriasAtivas}',
                   unidade: 'Kcal',
-                  rotulo: 'Active Calories',
+                  rotulo: 'Calorias Ativas',
                 ),
               ),
               const SizedBox(width: 10),
@@ -48,7 +48,7 @@ class CardResumoAtividade extends StatelessWidget {
                   icone: Icons.bedtime_outlined,
                   cor: CoresMalha.roxoNeon,
                   valor: Formatadores.duracao(resumo.sonoMinutos),
-                  rotulo: 'Sleep',
+                  rotulo: 'Sono',
                 ),
               ),
             ],

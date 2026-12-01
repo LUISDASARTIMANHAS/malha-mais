@@ -38,7 +38,7 @@ class CardBatimentos extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Heart Rate',
+                  'Batimentos Cardíacos',
                   style: tema.titleMedium?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -46,14 +46,16 @@ class CardBatimentos extends StatelessWidget {
                 ),
               ),
               Semantics(
-                label: '${resumo.batimentoAtual} beats per minute',
+                label: '${resumo.batimentoAtual} batimentos por minuto',
                 excludeSemantics: true,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      '${resumo.batimentoAtual}',
+                      resumo.batimentoAtual > 0
+                          ? '${resumo.batimentoAtual}'
+                          : '--',
                       style: tema.headlineMedium?.copyWith(
                         color: CoresMalha.verdeNeon,
                         fontWeight: FontWeight.w800,

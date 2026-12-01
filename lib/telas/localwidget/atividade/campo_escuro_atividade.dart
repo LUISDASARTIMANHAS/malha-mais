@@ -183,14 +183,14 @@ class SeletorDataAtividade extends StatelessWidget {
         data.month == hoje.month &&
         data.day == hoje.day;
     final textoData = ehHoje
-        ? 'Today · ${Formatadores.dataCurta(data)}'
+        ? 'Hoje · ${Formatadores.dataCurta(data)}'
         : Formatadores.dataCurta(data);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Activity Date',
+          'Data da Atividade',
           style: TextStyle(
             color: Colors.white,
             fontSize: 13,

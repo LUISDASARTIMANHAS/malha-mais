@@ -92,14 +92,14 @@ class CardTreinoAtivo extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _MetricaTreino(
-                          rotulo: 'Duration',
+                          rotulo: 'Duração',
                           valor: duracaoFormatada,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MetricaTreino(
-                          rotulo: 'Avg. Pace',
+                          rotulo: 'Ritmo Médio',
                           valor: '$paceFormatado /km',
                         ),
                       ),
@@ -110,14 +110,14 @@ class CardTreinoAtivo extends StatelessWidget {
                     children: [
                       Expanded(
                         child: _MetricaTreino(
-                          rotulo: 'Calories',
+                          rotulo: 'Calorias',
                           valor: '$calorias Kcal',
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MetricaTreino(
-                          rotulo: 'Avg. Heart Rate',
+                          rotulo: 'BPM Médio',
                           valor: '$batimento BPM',
                         ),
                       ),
