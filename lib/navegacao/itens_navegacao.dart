@@ -28,7 +28,7 @@ List<ItemNav> construirItensNavegacao({
 }) {
   return [
     ItemNav(
-      rotulo: 'Dashboard',
+      rotulo: 'Início',
       icone: Icons.dashboard_outlined,
       iconeSelecionado: Icons.dashboard,
       construirRaiz: (_) => TelaDashboard(nome: nomeDeExibicao(usuario)),
@@ -40,7 +40,7 @@ List<ItemNav> construirItensNavegacao({
       construirRaiz: (_) => const TelaExercicios(),
     ),
     ItemNav(
-      rotulo: 'Analytics',
+      rotulo: 'Estatísticas',
       icone: Icons.insights_outlined,
       iconeSelecionado: Icons.insights,
       construirRaiz: (_) => const TelaAnalytics(),

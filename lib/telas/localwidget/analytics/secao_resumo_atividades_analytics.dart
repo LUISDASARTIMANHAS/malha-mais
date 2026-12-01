@@ -13,18 +13,29 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
   const SecaoResumoAtividadesAnalytics({
     super.key,
     ServicoAtividades? servico,
+    this.atividades,
   }) : _servico = servico;
 
   final ServicoAtividades? _servico;
+  final List<AtividadeFisica>? atividades;
 
   @override
   Widget build(BuildContext context) {
+    if (atividades != null) {
+      return _conteudo(atividades!);
+    }
+
     final servico = _servico ?? ServicoAtividades();
 
     return StreamBuilder<List<AtividadeFisica>>(
       stream: servico.observarAtividades(),
       builder: (context, snapshot) {
-        final atividades = snapshot.data ?? const [];
+        return _conteudo(snapshot.data ?? const []);
+      },
+    );
+  }
+
+  Widget _conteudo(List<AtividadeFisica> atividades) {
         final totalTreinos = atividades.length;
         final totalPontos = atividades.fold<int>(0, (s, a) => s + a.pontos);
         final totalDistKm = atividades.fold<double>(
@@ -141,8 +152,6 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
             ),
           ],
         );
-      },
-    );
   }
 }
 

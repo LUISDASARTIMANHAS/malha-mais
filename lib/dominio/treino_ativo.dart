@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 /// Categorias disponíveis na tela de acompanhamento de treino.
 enum CategoriaTreino {
   running(
-    rotulo: 'Running',
-    tituloCard: 'Outdoor Run',
+    rotulo: 'Corrida',
+    tituloCard: 'Corrida ao Ar Livre',
     badge: 'GPS',
     icone: Icons.directions_run,
     distanciaInicialKm: 5.2,
@@ -18,8 +18,8 @@ enum CategoriaTreino {
     kcalPorSegundo: 0.21,
   ),
   cycling(
-    rotulo: 'Cycling',
-    tituloCard: 'Outdoor Ride',
+    rotulo: 'Ciclismo',
+    tituloCard: 'Pedalada ao Ar Livre',
     badge: 'GPS',
     icone: Icons.directions_bike,
     distanciaInicialKm: 14.8,
@@ -31,9 +31,9 @@ enum CategoriaTreino {
     kcalPorSegundo: 0.19,
   ),
   weightTraining(
-    rotulo: 'Weight Training',
-    tituloCard: 'Strength Session',
-    badge: 'GYM',
+    rotulo: 'Musculação',
+    tituloCard: 'Treino de Força',
+    badge: 'ACADEMIA',
     icone: Icons.fitness_center,
     distanciaInicialKm: 0.0,
     segundosIniciais: 45 * 60 + 10,
@@ -45,8 +45,8 @@ enum CategoriaTreino {
   ),
   yoga(
     rotulo: 'Yoga',
-    tituloCard: 'Mindful Flow',
-    badge: 'INDOOR',
+    tituloCard: 'Fluxo Consciente',
+    badge: 'INTERNO',
     icone: Icons.self_improvement,
     distanciaInicialKm: 0.0,
     segundosIniciais: 28 * 60 + 40,

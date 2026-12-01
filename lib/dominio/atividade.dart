@@ -6,16 +6,16 @@ import 'package:malhamais/util/tema/cores_malha.dart';
 
 /// Modalidades suportadas na tela de registro de atividades.
 enum ModalidadeAtividade {
-  running('Running', 'Corrida', Icons.directions_run, CoresMalha.verdeNeon),
-  cycling('Cycling', 'Ciclismo', Icons.directions_bike, CoresMalha.verdeEsmeralda),
+  running('Corrida', 'Corrida', Icons.directions_run, CoresMalha.verdeNeon),
+  cycling('Ciclismo', 'Ciclismo', Icons.directions_bike, CoresMalha.verdeEsmeralda),
   weightTraining(
-    'Weight Training',
+    'Musculação',
     'Musculação',
     Icons.fitness_center,
     CoresMalha.roxoNeon,
   ),
   dynamicExercises(
-    'Dynamic Exercises',
+    'Exercícios Dinâmicos',
     'Exercícios Dinâmicos',
     Icons.bolt,
     CoresMalha.verdeNeon,
@@ -43,8 +43,8 @@ enum ModalidadeAtividade {
 
 /// Origem dos dados da atividade.
 enum OrigemAtividade {
-  manual('Manual Entry', 'Manual'),
-  dispositivo('Device / GPS Data', 'Device / GPS');
+  manual('Entrada Manual', 'Manual'),
+  dispositivo('Dispositivo / GPS', 'Dispositivo / GPS');
 
   const OrigemAtividade(this.rotulo, this.rotuloCurto);
 
@@ -104,7 +104,7 @@ class ExercicioMusculacao {
 
   factory ExercicioMusculacao.fromMap(Map<String, dynamic> map) {
     return ExercicioMusculacao(
-      nome: (map['nome'] as String?)?.trim() ?? 'Exercise',
+      nome: (map['nome'] as String?)?.trim() ?? 'Exercício',
       series: (map['series'] as num?)?.toInt() ?? 0,
       repeticoes: (map['repeticoes'] as num?)?.toInt() ?? 0,
       pesoKg: (map['pesoKg'] as num?)?.toDouble() ?? 0,
@@ -158,7 +158,7 @@ class ExercicioDinamico {
 
   factory ExercicioDinamico.fromMap(Map<String, dynamic> map) {
     return ExercicioDinamico(
-      nome: (map['nome'] as String?)?.trim() ?? 'Exercise',
+      nome: (map['nome'] as String?)?.trim() ?? 'Exercício',
       series: (map['series'] as num?)?.toInt() ?? 0,
       repeticoes: (map['repeticoes'] as num?)?.toInt() ?? 0,
       duracaoSegundos: (map['duracaoSegundos'] as num?)?.toInt(),

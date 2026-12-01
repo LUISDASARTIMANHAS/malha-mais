@@ -38,9 +38,11 @@ class MapaLocalizacoesAnalytics extends StatefulWidget {
   const MapaLocalizacoesAnalytics({
     super.key,
     required this.rotas,
+    this.locaisSemCoordenadas = const [],
   });
 
   final List<LocalizacaoRotaAnalytics> rotas;
+  final List<String> locaisSemCoordenadas;
 
   @override
   State<MapaLocalizacoesAnalytics> createState() =>
@@ -180,6 +182,33 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                             ),
                           ),
                         ),
+                        if (widget.rotas.isEmpty)
+                          Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.location_off_outlined,
+                                    color: CoresMalha.textoSecundario
+                                        .withValues(alpha: 0.7),
+                                    size: 28,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    'No GPS locations recorded in this period',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: CoresMalha.textoSecundario,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                       ],
                     );
                   },
@@ -187,39 +216,90 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 32,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: widget.rotas.length + 1,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  final ativo = _idSelecionado == null;
+          if (widget.rotas.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 32,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: widget.rotas.length + 1,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    final ativo = _idSelecionado == null;
+                    return _ChipLocalizacao(
+                      rotulo: 'All Routes',
+                      cor: CoresMalha.verdeNeon,
+                      ativo: ativo,
+                      aoTocar: () => setState(() => _idSelecionado = null),
+                    );
+                  }
+                  final rota = widget.rotas[index - 1];
                   return _ChipLocalizacao(
-                    rotulo: 'All Routes',
-                    cor: CoresMalha.verdeNeon,
-                    ativo: ativo,
-                    aoTocar: () => setState(() => _idSelecionado = null),
+                    rotulo: rota.nome,
+                    cor: rota.cor,
+                    ativo: _idSelecionado == rota.id,
+                    aoTocar: () => setState(() {
+                      _idSelecionado =
+                          _idSelecionado == rota.id ? null : rota.id;
+                    }),
                   );
-                }
-                final rota = widget.rotas[index - 1];
-                return _ChipLocalizacao(
-                  rotulo: rota.nome,
-                  cor: rota.cor,
-                  ativo: _idSelecionado == rota.id,
-                  aoTocar: () => setState(() {
-                    _idSelecionado =
-                        _idSelecionado == rota.id ? null : rota.id;
-                  }),
-                );
-              },
+                },
+              ),
             ),
-          ),
+          ],
           if (selecionada != null) ...[
             const SizedBox(height: 12),
             _DetalheRotaSelecionada(rota: selecionada),
+          ],
+          if (widget.locaisSemCoordenadas.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'Named Places (no GPS coordinates)',
+              style: TextStyle(
+                color: CoresMalha.textoSecundario,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: widget.locaisSemCoordenadas
+                  .map(
+                    (nome) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: CoresMalha.fundo,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: CoresMalha.borda),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.place_outlined,
+                            size: 13,
+                            color: CoresMalha.verdeEsmeralda,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            nome,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
           ],
         ],
       ),

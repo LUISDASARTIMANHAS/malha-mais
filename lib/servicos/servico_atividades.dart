@@ -96,6 +96,7 @@ class ServicoAtividades {
         bpmMaximo: atividade.bpmMaximo,
         calorias: atividade.calorias,
         observacoes: atividade.observacoes,
+        localizacao: atividade.localizacao,
         exerciciosMusculacao: atividade.exerciciosMusculacao,
         exerciciosDinamicos: atividade.exerciciosDinamicos,
       );
@@ -144,6 +145,7 @@ class ServicoAtividades {
         bpmMaximo: atividade.bpmMaximo,
         calorias: atividade.calorias,
         observacoes: atividade.observacoes,
+        localizacao: atividade.localizacao,
         exerciciosMusculacao: atividade.exerciciosMusculacao,
         exerciciosDinamicos: atividade.exerciciosDinamicos,
       );

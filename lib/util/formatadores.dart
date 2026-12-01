@@ -5,11 +5,11 @@ class Formatadores {
   Formatadores._();
 
   static const List<String> _dias = [
-    'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun',
+    'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom',
   ];
   static const List<String> _meses = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun',
+    'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez',
   ];
 
   /// Inteiro com separador de milhar. Ex.: `1850` -> `1,850`.
@@ -54,11 +54,11 @@ class Formatadores {
   /// Saudação conforme o horário.
   ///
   /// @param agora instante atual.
-  /// @return `Good morning`, `Good afternoon` ou `Good evening`.
+  /// @return `Bom dia`, `Boa tarde` ou `Boa noite`.
   static String saudacao(DateTime agora) {
-    if (agora.hour < 12) return 'Good morning';
-    if (agora.hour < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (agora.hour < 12) return 'Bom dia';
+    if (agora.hour < 18) return 'Boa tarde';
+    return 'Boa noite';
   }
 
   /// Primeiro nome; se vier um e-mail, usa a parte antes do `@`.

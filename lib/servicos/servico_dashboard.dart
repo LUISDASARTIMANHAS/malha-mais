@@ -16,15 +16,7 @@ class ServicoDashboard {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  // Amostras base para manter compatibilidade visual quando não há medições
-  // contínuas de wearable conectadas.
-  static const List<int> _bpmPorHoraPadrao = [
-    58, 56, 54, 53, 52, 55, 62, 74, 86, 80, 72, 70, 74,
-    79, 78, 92, 104, 88, 76, 70, 66, 62, 60, 58, 57,
-  ];
-  static const int _indiceAtualPadrao = 14;
-
-  /// Busca o resumo do dia do usuário autenticado.
+  /// Busca o resumo do dia do usuário autenticado no Cloud Firestore.
   Future<ResumoDiario> obterResumoDiario() async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) {
@@ -65,12 +57,24 @@ class ServicoDashboard {
       var caloriasAtividades = 0;
       var segundosAtividades = 0;
       var distanciaAtividades = 0.0;
+      final amostrasBatimento = <AmostraBatimento>[];
 
-      for (final doc in atividadesSnap.docs) {
-        final a = AtividadeFisica.fromMap(doc.id, doc.data());
+      final atividadesOrdenadas = atividadesSnap.docs
+          .map((doc) => AtividadeFisica.fromMap(doc.id, doc.data()))
+          .toList()
+        ..sort((a, b) => a.dataAtividade.compareTo(b.dataAtividade));
+
+      for (final a in atividadesOrdenadas) {
         caloriasAtividades += a.calorias ?? 0;
         segundosAtividades += a.duracaoSegundos;
         distanciaAtividades += a.distanciaKm ?? 0.0;
+        if (a.bpmMedio != null && a.bpmMedio! > 0) {
+          final horaDecimal =
+              a.dataAtividade.hour + (a.dataAtividade.minute / 60.0);
+          amostrasBatimento.add(
+            AmostraBatimento(hora: horaDecimal, bpm: a.bpmMedio!),
+          );
+        }
       }
 
       final minutosAtividades = (segundosAtividades / 60.0).round();
@@ -84,6 +88,12 @@ class ServicoDashboard {
           ? distanciaAtividades
           : (resumoData['distanciaHojeKm'] as num?)?.toDouble() ?? 0.0;
       final passos = (resumoData['passos'] as num?)?.toInt() ?? 0;
+      final sonoMinutos = (resumoData['sonoMinutos'] as num?)?.toInt() ?? 0;
+      final batimentoAtual = amostrasBatimento.isNotEmpty
+          ? amostrasBatimento.last.bpm
+          : (resumoData['batimentoAtual'] as num?)?.toInt() ?? 0;
+      final indiceDestaque =
+          amostrasBatimento.isNotEmpty ? amostrasBatimento.length - 1 : 0;
 
       final caloriasMeta = (metas['caloriasDiarias'] as num?)?.toInt() ?? 2200;
       final passosMeta = (metas['passosDiarios'] as num?)?.toInt() ?? 10000;
@@ -99,13 +109,10 @@ class ServicoDashboard {
         minutosAtivosMeta: minutosAtivosMeta,
         distanciaKm: distanciaKm,
         caloriasAtivas: calorias,
-        sonoMinutos: 7 * 60 + 32,
-        batimentoAtual: _bpmPorHoraPadrao[_indiceAtualPadrao],
-        indiceDestaqueBatimento: _indiceAtualPadrao,
-        amostrasBatimento: [
-          for (var h = 0; h < _bpmPorHoraPadrao.length; h++)
-            AmostraBatimento(hora: h.toDouble(), bpm: _bpmPorHoraPadrao[h]),
-        ],
+        sonoMinutos: sonoMinutos,
+        batimentoAtual: batimentoAtual,
+        indiceDestaqueBatimento: indiceDestaque,
+        amostrasBatimento: amostrasBatimento,
       );
     } catch (_) {
       return _resumoPadrao();
@@ -113,7 +120,7 @@ class ServicoDashboard {
   }
 
   ResumoDiario _resumoPadrao() {
-    return ResumoDiario(
+    return const ResumoDiario(
       calorias: 0,
       caloriasMeta: 2200,
       passos: 0,
@@ -122,13 +129,10 @@ class ServicoDashboard {
       minutosAtivosMeta: 60,
       distanciaKm: 0.0,
       caloriasAtivas: 0,
-      sonoMinutos: 7 * 60 + 32,
-      batimentoAtual: _bpmPorHoraPadrao[_indiceAtualPadrao],
-      indiceDestaqueBatimento: _indiceAtualPadrao,
-      amostrasBatimento: [
-        for (var h = 0; h < _bpmPorHoraPadrao.length; h++)
-          AmostraBatimento(hora: h.toDouble(), bpm: _bpmPorHoraPadrao[h]),
-      ],
+      sonoMinutos: 0,
+      batimentoAtual: 0,
+      indiceDestaqueBatimento: 0,
+      amostrasBatimento: [],
     );
   }
 }

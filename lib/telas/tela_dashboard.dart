@@ -129,6 +129,25 @@ class _TelaDashboardState extends State<TelaDashboard> {
           CardBatimentos(resumo: resumo),
           const SizedBox(height: 16),
           CardResumoAtividade(resumo: resumo),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: () => _irParaAba(_abaAnalytics),
+              icon: const Icon(
+                Icons.insights,
+                size: 18,
+                color: CoresMalha.verdeNeon,
+              ),
+              label: const Text(
+                'See full analytics',
+                style: TextStyle(
+                  color: CoresMalha.verdeNeon,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
