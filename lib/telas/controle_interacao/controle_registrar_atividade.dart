@@ -1,0 +1,378 @@
+// lib/telas/controle_interacao/controle_registrar_atividade.dart
+
+import 'package:flutter/material.dart';
+import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/servicos/servico_atividades.dart';
+
+/// Controla estado, cálculos em tempo real, validação e salvamento da tela
+/// de registro de atividades.
+class ControleRegistrarAtividade extends ChangeNotifier {
+  ControleRegistrarAtividade({
+    ServicoAtividades? servico,
+    ModalidadeAtividade? modalidadeInicial,
+    this.atividadeEmEdicao,
+  }) : _servico = servico ?? ServicoAtividades() {
+    if (atividadeEmEdicao != null) {
+      _preencherParaEdicao(atividadeEmEdicao!);
+    } else if (modalidadeInicial != null) {
+      _modalidade = modalidadeInicial;
+    }
+
+    for (final c in _controladoresTempoReal) {
+      c.addListener(_notificar);
+    }
+  }
+
+  final ServicoAtividades _servico;
+  final AtividadeFisica? atividadeEmEdicao;
+
+  ModalidadeAtividade _modalidade = ModalidadeAtividade.running;
+  OrigemAtividade _origem = OrigemAtividade.manual;
+  DateTime _dataAtividade = DateTime.now();
+  bool _salvando = false;
+  bool _descartado = false;
+  String? _erroValidacao;
+
+  final distanciaController = TextEditingController();
+  final duracaoMinController = TextEditingController();
+  final duracaoSegController = TextEditingController();
+  final bpmMedioController = TextEditingController();
+  final bpmMaximoController = TextEditingController();
+  final caloriasController = TextEditingController();
+  final observacoesController = TextEditingController();
+
+  final List<ExercicioMusculacao> _exerciciosMusculacao = [];
+  final List<ExercicioDinamico> _exerciciosDinamicos = [];
+
+  List<TextEditingController> get _controladoresTempoReal => [
+        distanciaController,
+        duracaoMinController,
+        duracaoSegController,
+        bpmMedioController,
+        bpmMaximoController,
+        caloriasController,
+      ];
+
+  ModalidadeAtividade get modalidade => _modalidade;
+  OrigemAtividade get origem => _origem;
+  DateTime get dataAtividade => _dataAtividade;
+  bool get salvando => _salvando;
+  String? get erroValidacao => _erroValidacao;
+  bool get modoEdicao => atividadeEmEdicao != null;
+
+  List<ExercicioMusculacao> get exerciciosMusculacao =>
+      List.unmodifiable(_exerciciosMusculacao);
+  List<ExercicioDinamico> get exerciciosDinamicos =>
+      List.unmodifiable(_exerciciosDinamicos);
+
+  void _preencherParaEdicao(AtividadeFisica a) {
+    _modalidade = a.modalidade;
+    _origem = a.origem;
+    _dataAtividade = a.dataAtividade;
+    if (a.distanciaKm != null) {
+      distanciaController.text = a.distanciaKm!.toString();
+    }
+    final min = a.duracaoSegundos ~/ 60;
+    final seg = a.duracaoSegundos % 60;
+    if (min > 0) duracaoMinController.text = '$min';
+    if (seg > 0) duracaoSegController.text = seg.toString().padLeft(2, '0');
+    if (a.bpmMedio != null) bpmMedioController.text = '${a.bpmMedio}';
+    if (a.bpmMaximo != null) bpmMaximoController.text = '${a.bpmMaximo}';
+    if (a.calorias != null) caloriasController.text = '${a.calorias}';
+    if (a.observacoes != null) observacoesController.text = a.observacoes!;
+    _exerciciosMusculacao
+      ..clear()
+      ..addAll(a.exerciciosMusculacao);
+    _exerciciosDinamicos
+      ..clear()
+      ..addAll(a.exerciciosDinamicos);
+  }
+
+  void selecionarModalidade(ModalidadeAtividade nova) {
+    if (_modalidade == nova) return;
+    _modalidade = nova;
+    _erroValidacao = null;
+    _notificar();
+  }
+
+  void selecionarOrigem(OrigemAtividade nova) {
+    if (_origem == nova) return;
+    _origem = nova;
+    _erroValidacao = null;
+    _notificar();
+  }
+
+  void selecionarData(DateTime data) {
+    _dataAtividade = data;
+    _erroValidacao = null;
+    _notificar();
+  }
+
+  void adicionarExercicioMusculacao(ExercicioMusculacao ex) {
+    _exerciciosMusculacao.add(ex);
+    _erroValidacao = null;
+    _notificar();
+  }
+
+  void removerExercicioMusculacao(int index) {
+    if (index < 0 || index >= _exerciciosMusculacao.length) return;
+    _exerciciosMusculacao.removeAt(index);
+    _notificar();
+  }
+
+  void adicionarExercicioDinamico(ExercicioDinamico ex) {
+    _exerciciosDinamicos.add(ex);
+    _erroValidacao = null;
+    _notificar();
+  }
+
+  void removerExercicioDinamico(int index) {
+    if (index < 0 || index >= _exerciciosDinamicos.length) return;
+    _exerciciosDinamicos.removeAt(index);
+    _notificar();
+  }
+
+  double? get distanciaKm {
+    final texto = distanciaController.text.trim().replaceAll(',', '.');
+    if (texto.isEmpty) return null;
+    return double.tryParse(texto);
+  }
+
+  int get _minutosInformados =>
+      int.tryParse(duracaoMinController.text.trim()) ?? 0;
+
+  int get _segundosInformados =>
+      int.tryParse(duracaoSegController.text.trim()) ?? 0;
+
+  int get duracaoTotalSegundos {
+    final informado = (_minutosInformados * 60) + _segundosInformados;
+    if (informado > 0) return informado;
+    if (_modalidade == ModalidadeAtividade.dynamicExercises) {
+      return _exerciciosDinamicos.fold<int>(
+        0,
+        (soma, e) => soma + (e.duracaoSegundos ?? 0),
+      );
+    }
+    return 0;
+  }
+
+  String get duracaoFormatada {
+    final total = duracaoTotalSegundos;
+    if (total <= 0) return '0:00';
+    final horas = total ~/ 3600;
+    final min = (total % 3600) ~/ 60;
+    final seg = total % 60;
+    if (horas > 0) {
+      return '${horas}h ${min.toString().padLeft(2, '0')}m';
+    }
+    return '$min:${seg.toString().padLeft(2, '0')}';
+  }
+
+  double? get velocidadeMediaKmh {
+    final d = distanciaKm;
+    final dur = duracaoTotalSegundos;
+    if (d == null || d <= 0 || dur <= 0) return null;
+    return d / (dur / 3600.0);
+  }
+
+  double? get ritmoMedioMinPorKm {
+    if (_modalidade != ModalidadeAtividade.running) return null;
+    final d = distanciaKm;
+    final dur = duracaoTotalSegundos;
+    if (d == null || d <= 0 || dur <= 0) return null;
+    return (dur / 60.0) / d;
+  }
+
+  String? get ritmoFormatado {
+    final ritmo = ritmoMedioMinPorKm;
+    if (ritmo == null || !ritmo.isFinite) return null;
+    final totalSeg = (ritmo * 60).round();
+    final min = totalSeg ~/ 60;
+    final seg = totalSeg % 60;
+    return '$min:${seg.toString().padLeft(2, '0')} min/km';
+  }
+
+  int? get bpmMedio {
+    final t = bpmMedioController.text.trim();
+    return t.isEmpty ? null : int.tryParse(t);
+  }
+
+  int? get bpmMaximo {
+    final t = bpmMaximoController.text.trim();
+    return t.isEmpty ? null : int.tryParse(t);
+  }
+
+  int? get calorias {
+    final t = caloriasController.text.trim();
+    return t.isEmpty ? null : int.tryParse(t);
+  }
+
+  double get volumeTotalKg => _exerciciosMusculacao.fold<double>(
+        0,
+        (s, e) => s + e.volumeTotal,
+      );
+
+  int get totalSeries {
+    if (_modalidade == ModalidadeAtividade.weightTraining) {
+      return _exerciciosMusculacao.fold<int>(0, (s, e) => s + e.series);
+    }
+    if (_modalidade == ModalidadeAtividade.dynamicExercises) {
+      return _exerciciosDinamicos.fold<int>(0, (s, e) => s + e.series);
+    }
+    return 0;
+  }
+
+  int get totalRepeticoes {
+    if (_modalidade == ModalidadeAtividade.weightTraining) {
+      return _exerciciosMusculacao.fold<int>(
+        0,
+        (s, e) => s + e.totalRepeticoes,
+      );
+    }
+    if (_modalidade == ModalidadeAtividade.dynamicExercises) {
+      return _exerciciosDinamicos.fold<int>(
+        0,
+        (s, e) => s + e.totalRepeticoes,
+      );
+    }
+    return 0;
+  }
+
+  String? validar() {
+    if (_origem == OrigemAtividade.dispositivo) {
+      return 'Device / GPS integrations are not connected yet. Switch to Manual Entry to log your workout.';
+    }
+
+    final agora = DateTime.now();
+    final fimHoje = DateTime(agora.year, agora.month, agora.day, 23, 59, 59);
+    if (_dataAtividade.isAfter(fimHoje)) {
+      return 'Activity date cannot be in the future.';
+    }
+
+    if (duracaoSegController.text.trim().isNotEmpty &&
+        (_segundosInformados < 0 || _segundosInformados >= 60)) {
+      return 'Duration seconds must be between 0 and 59.';
+    }
+
+    if (_modalidade == ModalidadeAtividade.running ||
+        _modalidade == ModalidadeAtividade.cycling) {
+      final d = distanciaKm;
+      if (d == null || d <= 0) {
+        return 'Please enter a valid distance greater than 0 km.';
+      }
+      if (duracaoTotalSegundos <= 0) {
+        return 'Please enter a valid duration greater than 0.';
+      }
+    } else if (_modalidade == ModalidadeAtividade.weightTraining) {
+      if (_exerciciosMusculacao.isEmpty) {
+        return 'Add at least one exercise to your weight training session.';
+      }
+      if (duracaoTotalSegundos <= 0) {
+        return 'Please enter the total session duration.';
+      }
+    } else if (_modalidade == ModalidadeAtividade.dynamicExercises) {
+      if (_exerciciosDinamicos.isEmpty) {
+        return 'Add at least one dynamic exercise.';
+      }
+      if (duracaoTotalSegundos <= 0) {
+        return 'Please enter the session duration or exercise duration.';
+      }
+    }
+
+    final avgHr = bpmMedio;
+    if (bpmMedioController.text.trim().isNotEmpty &&
+        (avgHr == null || avgHr < 30 || avgHr > 240)) {
+      return 'Average heart rate must be between 30 and 240 BPM.';
+    }
+
+    final maxHr = bpmMaximo;
+    if (bpmMaximoController.text.trim().isNotEmpty &&
+        (maxHr == null || maxHr < 30 || maxHr > 250)) {
+      return 'Maximum heart rate must be between 30 and 250 BPM.';
+    }
+
+    if (avgHr != null && maxHr != null && maxHr < avgHr) {
+      return 'Maximum heart rate cannot be lower than average heart rate.';
+    }
+
+    final kcal = calorias;
+    if (caloriasController.text.trim().isNotEmpty &&
+        (kcal == null || kcal <= 0)) {
+      return 'Calories must be greater than 0 Kcal.';
+    }
+
+    return null;
+  }
+
+  Future<ResultadoAtividade> salvar() async {
+    if (_salvando) {
+      return const ResultadoAtividade.erro('Saving in progress.');
+    }
+
+    final erro = validar();
+    if (erro != null) {
+      _erroValidacao = erro;
+      _notificar();
+      return ResultadoAtividade.erro(erro);
+    }
+
+    _salvando = true;
+    _erroValidacao = null;
+    _notificar();
+
+    final agora = DateTime.now();
+    final obs = observacoesController.text.trim();
+    final ehDistancia = _modalidade == ModalidadeAtividade.running ||
+        _modalidade == ModalidadeAtividade.cycling;
+
+    final atividade = AtividadeFisica(
+      id: atividadeEmEdicao?.id ?? '',
+      usuarioId: atividadeEmEdicao?.usuarioId ?? '',
+      modalidade: _modalidade,
+      origem: _origem,
+      dataAtividade: _dataAtividade,
+      criadoEm: atividadeEmEdicao?.criadoEm ?? agora,
+      atualizadoEm: modoEdicao ? agora : null,
+      duracaoSegundos: duracaoTotalSegundos,
+      distanciaKm: ehDistancia ? distanciaKm : null,
+      bpmMedio: ehDistancia ? bpmMedio : null,
+      bpmMaximo: ehDistancia ? bpmMaximo : null,
+      calorias: calorias,
+      observacoes: obs.isEmpty ? null : obs,
+      exerciciosMusculacao:
+          _modalidade == ModalidadeAtividade.weightTraining
+              ? List.of(_exerciciosMusculacao)
+              : const [],
+      exerciciosDinamicos:
+          _modalidade == ModalidadeAtividade.dynamicExercises
+              ? List.of(_exerciciosDinamicos)
+              : const [],
+    );
+
+    final resultado = modoEdicao
+        ? await _servico.atualizarAtividade(atividade)
+        : await _servico.registrarAtividade(atividade);
+
+    _salvando = false;
+    if (!resultado.sucesso) {
+      _erroValidacao = resultado.erro;
+    }
+    _notificar();
+    return resultado;
+  }
+
+  void _notificar() {
+    if (!_descartado) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    for (final c in _controladoresTempoReal) {
+      c.removeListener(_notificar);
+      c.dispose();
+    }
+    observacoesController.dispose();
+    super.dispose();
+  }
+}

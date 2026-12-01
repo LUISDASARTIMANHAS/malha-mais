@@ -1,6 +1,7 @@
 // lib/telas/tela_dashboard.dart
 
 import 'package:flutter/material.dart';
+import 'package:malhamais/servicos/servico_atividades.dart';
 import 'package:malhamais/telas/controle_interacao/controle_tela_dashboard.dart';
 import 'package:malhamais/telas/localwidget/cabecalho_dashboard.dart';
 import 'package:malhamais/telas/localwidget/card_batimentos.dart';
@@ -35,10 +36,16 @@ class _TelaDashboardState extends State<TelaDashboard> {
   void initState() {
     super.initState();
     _controle = ControleTelaDashboard(nomeCompleto: widget.nome)..carregar();
+    ServicoAtividades.versaoAtualizacao.addListener(_aoAtualizarAtividades);
+  }
+
+  void _aoAtualizarAtividades() {
+    _controle.carregar();
   }
 
   @override
   void dispose() {
+    ServicoAtividades.versaoAtualizacao.removeListener(_aoAtualizarAtividades);
     _controle.dispose();
     super.dispose();
   }
