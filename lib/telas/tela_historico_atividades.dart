@@ -192,6 +192,13 @@ class _TelaHistoricoAtividadesState extends State<TelaHistoricoAtividades> {
                     valor: '${a.calorias} Kcal',
                     tag: a.origem.rotuloCurto,
                   ),
+                if (a.localizacao != null && a.localizacao!.temDados)
+                  _LinhaDetalhe(
+                    rotulo: 'Location',
+                    valor: a.localizacao!.nomeLocal ??
+                        '${a.localizacao!.latitude!.toStringAsFixed(4)}, ${a.localizacao!.longitude!.toStringAsFixed(4)}',
+                    tag: a.localizacao!.temCoordenadas ? 'GPS Coords' : 'Manual',
+                  ),
                 if (a.modalidade == ModalidadeAtividade.weightTraining) ...[
                   _LinhaDetalhe(
                     rotulo: 'Total Volume',

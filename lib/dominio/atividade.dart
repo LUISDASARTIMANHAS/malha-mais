@@ -167,6 +167,38 @@ class ExercicioDinamico {
   }
 }
 
+/// Localização opcional da atividade (para exibição e mapa no Analytics).
+class LocalizacaoAtividade {
+  const LocalizacaoAtividade({
+    this.nomeLocal,
+    this.latitude,
+    this.longitude,
+  });
+
+  final String? nomeLocal;
+  final double? latitude;
+  final double? longitude;
+
+  bool get temCoordenadas => latitude != null && longitude != null;
+  bool get temDados =>
+      (nomeLocal != null && nomeLocal!.trim().isNotEmpty) || temCoordenadas;
+
+  Map<String, dynamic> toMap() => {
+        if (nomeLocal != null && nomeLocal!.trim().isNotEmpty)
+          'nomeLocal': nomeLocal!.trim(),
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
+      };
+
+  factory LocalizacaoAtividade.fromMap(Map<String, dynamic> map) {
+    return LocalizacaoAtividade(
+      nomeLocal: (map['nomeLocal'] as String?)?.trim(),
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
+    );
+  }
+}
+
 /// Registro completo de uma atividade física do usuário no MALHA+.
 class AtividadeFisica {
   const AtividadeFisica({
@@ -183,6 +215,7 @@ class AtividadeFisica {
     this.bpmMaximo,
     this.calorias,
     this.observacoes,
+    this.localizacao,
     this.exerciciosMusculacao = const [],
     this.exerciciosDinamicos = const [],
   });
@@ -200,6 +233,7 @@ class AtividadeFisica {
   final int? bpmMaximo;
   final int? calorias;
   final String? observacoes;
+  final LocalizacaoAtividade? localizacao;
   final List<ExercicioMusculacao> exerciciosMusculacao;
   final List<ExercicioDinamico> exerciciosDinamicos;
 
@@ -304,6 +338,8 @@ class AtividadeFisica {
       if (calorias != null) 'calorias': calorias,
       if (observacoes != null && observacoes!.trim().isNotEmpty)
         'observacoes': observacoes!.trim(),
+      if (localizacao != null && localizacao!.temDados)
+        'localizacao': localizacao!.toMap(),
       if (exerciciosMusculacao.isNotEmpty)
         'exerciciosMusculacao':
             exerciciosMusculacao.map((e) => e.toMap()).toList(),
@@ -344,6 +380,11 @@ class AtividadeFisica {
       bpmMaximo: (map['bpmMaximo'] as num?)?.toInt(),
       calorias: (map['calorias'] as num?)?.toInt(),
       observacoes: map['observacoes'] as String?,
+      localizacao: map['localizacao'] is Map
+          ? LocalizacaoAtividade.fromMap(
+              Map<String, dynamic>.from(map['localizacao'] as Map),
+            )
+          : null,
       exerciciosMusculacao: [
         if (listaMusc is List)
           for (final item in listaMusc)

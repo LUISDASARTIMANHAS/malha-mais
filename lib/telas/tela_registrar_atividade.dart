@@ -7,6 +7,7 @@ import 'package:malhamais/telas/localwidget/atividade/card_workout_summary.dart'
 import 'package:malhamais/telas/localwidget/atividade/formulario_dinamicos.dart';
 import 'package:malhamais/telas/localwidget/atividade/formulario_distancia.dart';
 import 'package:malhamais/telas/localwidget/atividade/formulario_musculacao.dart';
+import 'package:malhamais/telas/localwidget/atividade/secao_localizacao_atividade.dart';
 import 'package:malhamais/telas/localwidget/atividade/seletor_modalidade.dart';
 import 'package:malhamais/telas/localwidget/atividade/seletor_origem_atividade.dart';
 import 'package:malhamais/telas/tela_historico_atividades.dart';
@@ -169,6 +170,8 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                                 : const SizedBox.shrink(),
                           ),
                           if (_controle.origem == OrigemAtividade.manual) ...[
+                            const SizedBox(height: 16),
+                            SecaoLocalizacaoAtividade(controle: _controle),
                             const SizedBox(height: 18),
                             CardWorkoutSummary(controle: _controle),
                           ],

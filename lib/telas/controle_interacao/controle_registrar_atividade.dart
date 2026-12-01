@@ -40,6 +40,9 @@ class ControleRegistrarAtividade extends ChangeNotifier {
   final bpmMaximoController = TextEditingController();
   final caloriasController = TextEditingController();
   final observacoesController = TextEditingController();
+  final localNomeController = TextEditingController();
+  final latitudeController = TextEditingController();
+  final longitudeController = TextEditingController();
 
   final List<ExercicioMusculacao> _exerciciosMusculacao = [];
   final List<ExercicioDinamico> _exerciciosDinamicos = [];
@@ -51,6 +54,9 @@ class ControleRegistrarAtividade extends ChangeNotifier {
         bpmMedioController,
         bpmMaximoController,
         caloriasController,
+        localNomeController,
+        latitudeController,
+        longitudeController,
       ];
 
   ModalidadeAtividade get modalidade => _modalidade;
@@ -80,6 +86,15 @@ class ControleRegistrarAtividade extends ChangeNotifier {
     if (a.bpmMaximo != null) bpmMaximoController.text = '${a.bpmMaximo}';
     if (a.calorias != null) caloriasController.text = '${a.calorias}';
     if (a.observacoes != null) observacoesController.text = a.observacoes!;
+    if (a.localizacao?.nomeLocal != null) {
+      localNomeController.text = a.localizacao!.nomeLocal!;
+    }
+    if (a.localizacao?.latitude != null) {
+      latitudeController.text = a.localizacao!.latitude!.toString();
+    }
+    if (a.localizacao?.longitude != null) {
+      longitudeController.text = a.localizacao!.longitude!.toString();
+    }
     _exerciciosMusculacao
       ..clear()
       ..addAll(a.exerciciosMusculacao);
@@ -207,6 +222,28 @@ class ControleRegistrarAtividade extends ChangeNotifier {
     return t.isEmpty ? null : int.tryParse(t);
   }
 
+  double? get latitude {
+    final t = latitudeController.text.trim().replaceAll(',', '.');
+    return t.isEmpty ? null : double.tryParse(t);
+  }
+
+  double? get longitude {
+    final t = longitudeController.text.trim().replaceAll(',', '.');
+    return t.isEmpty ? null : double.tryParse(t);
+  }
+
+  LocalizacaoAtividade? get localizacao {
+    final nome = localNomeController.text.trim();
+    final lat = latitude;
+    final lon = longitude;
+    if (nome.isEmpty && lat == null && lon == null) return null;
+    return LocalizacaoAtividade(
+      nomeLocal: nome.isEmpty ? null : nome,
+      latitude: lat,
+      longitude: lon,
+    );
+  }
+
   double get volumeTotalKg => _exerciciosMusculacao.fold<double>(
         0,
         (s, e) => s + e.volumeTotal,
@@ -301,6 +338,22 @@ class ControleRegistrarAtividade extends ChangeNotifier {
       return 'Calories must be greater than 0 Kcal.';
     }
 
+    final latTexto = latitudeController.text.trim();
+    final lonTexto = longitudeController.text.trim();
+    if (latTexto.isNotEmpty != lonTexto.isNotEmpty) {
+      return 'Enter both latitude and longitude, or leave both empty.';
+    }
+    if (latTexto.isNotEmpty) {
+      final lat = latitude;
+      final lon = longitude;
+      if (lat == null || lat < -90 || lat > 90) {
+        return 'Latitude must be between -90 and 90.';
+      }
+      if (lon == null || lon < -180 || lon > 180) {
+        return 'Longitude must be between -180 and 180.';
+      }
+    }
+
     return null;
   }
 
@@ -339,6 +392,7 @@ class ControleRegistrarAtividade extends ChangeNotifier {
       bpmMaximo: ehDistancia ? bpmMaximo : null,
       calorias: calorias,
       observacoes: obs.isEmpty ? null : obs,
+      localizacao: localizacao,
       exerciciosMusculacao:
           _modalidade == ModalidadeAtividade.weightTraining
               ? List.of(_exerciciosMusculacao)
