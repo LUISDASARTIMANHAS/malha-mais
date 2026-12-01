@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function dono(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function numeroEntre(d, campo, min, max) {
+      return !(campo in d) || (d[campo] is number && d[campo] >= min && d[campo] <= max);
+    }
+    function metasValidas(m) {
+      return m.keys().hasOnly(['passosDiarios', 'caloriasDiarias', 'treinosSemanais', 'minutosAtivosDiarios'])
+        && numeroEntre(m, 'passosDiarios', 1000, 100000)
+        && numeroEntre(m, 'caloriasDiarias', 500, 10000)
+        && numeroEntre(m, 'treinosSemanais', 1, 14)
+        && numeroEntre(m, 'minutosAtivosDiarios', 5, 600);
+    }
+    function dadosValidos(d) {
+      return (!('nome' in d) || (d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 60))
+        && numeroEntre(d, 'alturaCm', 100, 250)
+        && numeroEntre(d, 'pesoKg', 20, 400)
+        && numeroEntre(d, 'pesoMetaKg', 20, 400)
+        && (!('genero' in d) || d.genero in ['feminino', 'masculino', 'outro', 'naoInformar'])
+        && (!('unidades' in d) || d.unidades in ['metrico', 'imperial'])
+        && (!('visibilidade' in d) || d.visibilidade in ['publico', 'amigos', 'privado'])
+        && (!('dataNascimento' in d) || (d.dataNascimento is string
+              && d.dataNascimento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+        && (!('fotoUrl' in d) || (d.fotoUrl is string && d.fotoUrl.size() < 800
+              && d.fotoUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*')))
+        && (!('modalidades' in d) || (d.modalidades is list && d.modalidades.size() <= 4
+              && d.modalidades.hasOnly(['corrida', 'ciclismo', 'musculacao', 'yoga'])))
+        && (!('metas' in d) || (d.metas is map && metasValidas(d.metas)))
+        && (!('notificacoes' in d) || (d.notificacoes is map
+              && d.notificacoes.keys().hasOnly(['lembretesTreino', 'desafios', 'conquistas'])));
+    }
+
+        function atividadeValida(d, uid) {
+      return d.keys().hasOnly([
+          'usuarioId', 'modalidade', 'origem', 'elegivelRanking',
+          'dataAtividade', 'criadoEm', 'atualizadoEm', 'duracaoSegundos',
+          'distanciaKm', 'velocidadeMediaKmh', 'ritmoMedioMinPorKm',
+          'bpmMedio', 'bpmMaximo', 'calorias', 'observacoes',
+          'exerciciosMusculacao', 'exerciciosDinamicos',
+          'volumeTotalKg', 'totalSeries', 'totalRepeticoes', 'pontos'
+        ])
+        && d.usuarioId == uid
+        && d.modalidade in ['running', 'cycling', 'weightTraining', 'dynamicExercises']
+        && d.origem in ['manual', 'dispositivo']
+        && d.elegivelRanking == (d.origem == 'dispositivo')
+        && d.dataAtividade is timestamp
+        && d.criadoEm is timestamp
+        && d.duracaoSegundos is int && d.duracaoSegundos > 0 && d.duracaoSegundos <= 86400
+        && numeroEntre(d, 'distanciaKm', 0.01, 1000)
+        && numeroEntre(d, 'bpmMedio', 30, 240)
+        && numeroEntre(d, 'bpmMaximo', 30, 250)
+        && numeroEntre(d, 'calorias', 1, 20000)
+        && (!('observacoes' in d) || (d.observacoes is string && d.observacoes.size() <= 1000))
+        && (!('exerciciosMusculacao' in d) || (d.exerciciosMusculacao is list && d.exerciciosMusculacao.size() <= 50))
+        && (!('exerciciosDinamicos' in d) || (d.exerciciosDinamicos is list && d.exerciciosDinamicos.size() <= 50));
+    }
+
+    match /usuarios/{uid} {
+      allow read: if dono(uid);
+
+      // "premium" NÃO está em nenhuma lista: só o servidor (Admin SDK) escreve.
+      allow create: if dono(uid)
+        && request.resource.data.keys().hasOnly([
+          'nome', 'email', 'criadoEm', 'dataNascimento', 'genero', 'alturaCm',
+          'pesoKg', 'pesoMetaKg', 'metas', 'modalidades', 'unidades',
+          'visibilidade', 'notificacoes', 'fotoUrl'])
+        && dadosValidos(request.resource.data);
+
+      allow update: if dono(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'nome', 'dataNascimento', 'genero', 'alturaCm', 'pesoKg', 'pesoMetaKg',
+          'metas', 'modalidades', 'unidades', 'visibilidade', 'notificacoes',
+          'fotoUrl'])
+        && dadosValidos(request.resource.data);
+
+      allow delete: if false;
+
+      // Progresso: o app só lê; quem escreve é o servidor.
+      match /resumo/{doc} {
+        allow read: if dono(uid);
+        allow write: if false;
+      }
+
+            // Atividades físicas registradas pelo usuário.
+      match /atividades/{atividadeId} {
+        allow read: if dono(uid);
+
+        allow create: if dono(uid)
+          && atividadeValida(request.resource.data, uid);
+
+        // Apenas registros manuais podem ser editados ou excluídos.
+        allow update: if dono(uid)
+          && resource.data.origem == 'manual'
+          && request.resource.data.usuarioId == resource.data.usuarioId
+          && request.resource.data.origem == resource.data.origem
+          && atividadeValida(request.resource.data, uid);
+
+        allow delete: if dono(uid)
+          && resource.data.origem == 'manual';
+      }
+    }
+  }
+}

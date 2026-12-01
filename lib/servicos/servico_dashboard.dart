@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/dominio/resumo_diario.dart';
 
 /// Fornece o resumo diário exibido no Dashboard a partir do Firestore.
@@ -31,6 +32,10 @@ class ServicoDashboard {
     }
 
     try {
+      final agora = DateTime.now();
+      final inicioDia = DateTime(agora.year, agora.month, agora.day);
+      final fimDia = inicioDia.add(const Duration(days: 1));
+
       final userDocFuture = _firestore.collection('usuarios').doc(uid).get();
       final resumoDocFuture = _firestore
           .collection('usuarios')
@@ -38,20 +43,47 @@ class ServicoDashboard {
           .collection('resumo')
           .doc('atual')
           .get();
+      final atividadesHojeFuture = _firestore
+          .collection('usuarios')
+          .doc(uid)
+          .collection('atividades')
+          .where('dataAtividade', isGreaterThanOrEqualTo: Timestamp.fromDate(inicioDia))
+          .where('dataAtividade', isLessThan: Timestamp.fromDate(fimDia))
+          .get();
 
-      final resultados = await Future.wait([userDocFuture, resumoDocFuture]);
-      final userData = resultados[0].data() ?? const <String, dynamic>{};
-      final resumoData = resultados[1].data() ?? const <String, dynamic>{};
+      final userSnap = await userDocFuture;
+      final resumoSnap = await resumoDocFuture;
+      final atividadesSnap = await atividadesHojeFuture;
+
+      final userData = userSnap.data() ?? const <String, dynamic>{};
+      final resumoData = resumoSnap.data() ?? const <String, dynamic>{};
 
       final metas = userData['metas'] is Map
           ? Map<String, dynamic>.from(userData['metas'] as Map)
           : const <String, dynamic>{};
 
-      final calorias = (resumoData['calorias'] as num?)?.toInt() ?? 0;
+      var caloriasAtividades = 0;
+      var segundosAtividades = 0;
+      var distanciaAtividades = 0.0;
+
+      for (final doc in atividadesSnap.docs) {
+        final a = AtividadeFisica.fromMap(doc.id, doc.data());
+        caloriasAtividades += a.calorias ?? 0;
+        segundosAtividades += a.duracaoSegundos;
+        distanciaAtividades += a.distanciaKm ?? 0.0;
+      }
+
+      final minutosAtividades = (segundosAtividades / 60.0).round();
+      final calorias = atividadesSnap.docs.isNotEmpty
+          ? caloriasAtividades
+          : (resumoData['calorias'] as num?)?.toInt() ?? 0;
+      final minutosAtivos = atividadesSnap.docs.isNotEmpty
+          ? minutosAtividades
+          : (resumoData['minutosAtivos'] as num?)?.toInt() ?? 0;
+      final distanciaKm = atividadesSnap.docs.isNotEmpty
+          ? distanciaAtividades
+          : (resumoData['distanciaHojeKm'] as num?)?.toDouble() ?? 0.0;
       final passos = (resumoData['passos'] as num?)?.toInt() ?? 0;
-      final minutosAtivos = (resumoData['minutosAtivos'] as num?)?.toInt() ?? 0;
-      final distanciaKm =
-          (resumoData['distanciaHojeKm'] as num?)?.toDouble() ?? 0.0;
 
       final caloriasMeta = (metas['caloriasDiarias'] as num?)?.toInt() ?? 2200;
       final passosMeta = (metas['passosDiarios'] as num?)?.toInt() ?? 10000;

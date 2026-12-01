@@ -101,7 +101,7 @@ class ServicoAtividades {
       );
 
       await docRef.set(registro.toMap());
-      await _recalcularResumo(uid);
+      await _tentarRecalcularResumo(uid);
       versaoAtualizacao.value++;
       return ResultadoAtividade.sucesso(registro);
     } on FirebaseException catch (e) {
@@ -149,7 +149,7 @@ class ServicoAtividades {
       );
 
       await _colecaoAtividades(uid).doc(atividade.id).update(atualizada.toMap());
-      await _recalcularResumo(uid);
+      await _tentarRecalcularResumo(uid);
       versaoAtualizacao.value++;
       return ResultadoAtividade.sucesso(atualizada);
     } on FirebaseException catch (e) {
@@ -177,7 +177,7 @@ class ServicoAtividades {
 
     try {
       await _colecaoAtividades(uid).doc(atividade.id).delete();
-      await _recalcularResumo(uid);
+      await _tentarRecalcularResumo(uid);
       versaoAtualizacao.value++;
       return const ResultadoAtividade.sucesso();
     } on FirebaseException catch (e) {
@@ -188,6 +188,16 @@ class ServicoAtividades {
       return const ResultadoAtividade.erro(
         'Erro inesperado ao excluir a atividade.',
       );
+    }
+  }
+
+  /// Tenta atualizar `resumo/atual`; se a rule restringir escrita apenas ao
+  /// servidor (`allow write: if false`), ignora sem impedir o salvamento.
+  Future<void> _tentarRecalcularResumo(String uid) async {
+    try {
+      await _recalcularResumo(uid);
+    } on FirebaseException {
+      // `resumo/atual` pode ser somente leitura para o cliente nas Firestore Rules.
     }
   }
 
