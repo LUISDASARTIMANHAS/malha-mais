@@ -31,6 +31,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Cache do Gradle
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Cache do Flutter e dependências Pub
       - name: Configure Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -38,6 +43,17 @@ jobs:
           flutter-version: "3.50.1"
           cache: true
 
+      # Cache do Android SDK e NDK
+      - name: Cache Android SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: ${{ runner.os }}-android-sdk-36-ndk-28.2.13676358
+
+      # Configuração e instalação do SDK
       - name: Configure Android SDK
         shell: bash
         run: |
@@ -57,6 +73,7 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;28.2.13676358"
 
+      # Atualização temporária das versões Android
       - name: Update Android build configuration
         shell: bash
         run: |
@@ -72,9 +89,11 @@ jobs:
             's/gradle-8.12-all.zip/gradle-9.5.0-all.zip/' \
             android/gradle/wrapper/gradle-wrapper.properties
 
+      # Dependências Flutter
       - name: Install dependencies
         run: flutter pub get
 
+      # Compilação APK Release
       - name: Build APK
         env:
           androidMapApiKey: ${{ secrets.ANDROID_MAP_API_KEY }}
@@ -82,6 +101,7 @@ jobs:
           flutter build apk --release \
             --android-skip-build-dependency-validation
 
+      # Commit automático do APK
       - name: Commit APK no repositorio
         run: |
           git config user.name "github-actions[bot]"
@@ -96,6 +116,7 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
+      # Publicação da Release quando houver tag
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
