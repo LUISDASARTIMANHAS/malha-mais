@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/build/**
+**/build
 /coverage/
 
 # Symbolication related
@@ -43,3 +45,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+examples-codigos/**.webp
+examples-codigos/**.png
+examples-codigos/**.jpg
+.env
