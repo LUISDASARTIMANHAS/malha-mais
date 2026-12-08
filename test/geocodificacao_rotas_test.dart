@@ -1,12 +1,22 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/servicos/servico_analytics.dart';
+import 'package:malhamais/servicos/servico_atividades.dart';
 import 'package:malhamais/servicos/servico_geocodificacao.dart';
+import 'package:malhamais/telas/controle_interacao/controle_registrar_atividade.dart';
 import 'package:malhamais/telas/localwidget/analytics/seletor_periodo_analytics.dart';
+import 'package:malhamais/telas/localwidget/atividade/secao_localizacao_atividade.dart';
+import 'package:malhamais/util/tema/app_tema.dart';
+
+class _ServicoAtividadesStub implements ServicoAtividades {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   test('ServicoGeocodificacao busca coordenadas por cidade, bairro e rua e usa cache',
@@ -159,5 +169,48 @@ void main() {
     expect(restaurado.rua, 'Av. do Batel');
     expect(restaurado.pontos, hasLength(2));
     expect(restaurado.pontos[1].bairro, 'Água Verde');
+  });
+
+  testWidgets(
+      'SecaoLocalizacaoAtividade remove coordenadas manuais e permite adicionar Ponto A, B, C, D...',
+      (tester) async {
+    final controle = ControleRegistrarAtividade(
+      servico: _ServicoAtividadesStub(),
+    );
+    addTearDown(controle.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTema.escuro(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: SecaoLocalizacaoAtividade(controle: controle),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Latitude'), findsNothing);
+    expect(find.text('Longitude'), findsNothing);
+    expect(find.text('Adicionar Coordenadas'), findsNothing);
+    expect(find.text('Adicionar Ponto A'), findsOneWidget);
+
+    for (final nome in ['Rua A', 'Rua B', 'Rua C', 'Rua D']) {
+      await tester.enterText(find.byType(TextField).at(1), 'São Paulo');
+      await tester.enterText(find.byType(TextField).at(2), 'Centro');
+      await tester.enterText(find.byType(TextField).at(3), nome);
+      await tester.tap(find.byIcon(Icons.add_location_alt_outlined));
+      await tester.pumpAndSettle();
+    }
+
+    expect(controle.pontosRota, hasLength(4));
+    expect(find.text('Ponto A'), findsOneWidget);
+    expect(find.text('Ponto B'), findsOneWidget);
+    expect(find.text('Ponto C'), findsOneWidget);
+    expect(find.text('Ponto D'), findsOneWidget);
+    expect(find.text('Adicionar Ponto E'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
