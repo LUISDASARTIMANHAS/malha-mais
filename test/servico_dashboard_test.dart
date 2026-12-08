@@ -1,8 +1,13 @@
 // test/servico_dashboard_test.dart
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/dominio/resumo_diario.dart';
 import 'package:malhamais/servicos/servico_dashboard.dart';
+import 'package:malhamais/servicos/servico_sono.dart';
+import 'package:malhamais/telas/localwidget/card_resumo_atividade.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 AtividadeFisica _atividade({
   required String id,
@@ -110,6 +115,73 @@ void main() {
 
       expect(resumo.passos, 850);
       expect(resumo.calorias, 300);
+    });
+
+    test('usa sonoMinutosLocal quando informado no resumo diário', () {
+      final resumo = ServicoDashboard.calcularResumoDiario(
+        atividades: const [],
+        resumoData: const {'sonoMinutos': 0},
+        sonoMinutosLocal: 450,
+      );
+
+      expect(resumo.sonoMinutos, 450);
+    });
+  });
+
+  group('ServicoSono', () {
+    test('salva e recupera minutos de sono por usuário e data', () async {
+      SharedPreferences.setMockInitialValues({});
+      final servico = ServicoSono();
+      final data = DateTime(2026, 12, 8);
+
+      expect(await servico.obterSonoMinutos(uid: 'u1', data: data), isNull);
+
+      await servico.salvarSonoMinutos(uid: 'u1', minutos: 465, data: data);
+      expect(await servico.obterSonoMinutos(uid: 'u1', data: data), 465);
+
+      // Outro dia não é afetado
+      expect(
+        await servico.obterSonoMinutos(
+          uid: 'u1',
+          data: DateTime(2026, 12, 9),
+        ),
+        isNull,
+      );
+    });
+  });
+
+  group('CardResumoAtividade - Sono', () {
+    testWidgets('exibe duração formatada e dispara aoTocarSono ao tocar', (
+      tester,
+    ) async {
+      var tocou = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CardResumoAtividade(
+              resumo: const ResumoDiario(
+                calorias: 0,
+                caloriasMeta: 2200,
+                passos: 0,
+                passosMeta: 10000,
+                minutosAtivos: 0,
+                minutosAtivosMeta: 60,
+                distanciaKm: 0,
+                caloriasAtivas: 0,
+                sonoMinutos: 452,
+                batimentoAtual: 0,
+                indiceDestaqueBatimento: 0,
+                amostrasBatimento: [],
+              ),
+              aoTocarSono: () => tocou = true,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('7h 32m'), findsOneWidget);
+      await tester.tap(find.text('Sono'));
+      expect(tocou, isTrue);
     });
   });
 }

@@ -167,34 +167,156 @@ class ExercicioDinamico {
   }
 }
 
+/// Ponto de endereço (`cidade`, `bairro`, `rua`) ou coordenada que compõe
+/// a linha de uma rota em uma atividade física.
+class PontoRota {
+  const PontoRota({
+    this.cidade,
+    this.bairro,
+    this.rua,
+    this.latitude,
+    this.longitude,
+  });
+
+  final String? cidade;
+  final String? bairro;
+  final String? rua;
+  final double? latitude;
+  final double? longitude;
+
+  bool get temCoordenadas => latitude != null && longitude != null;
+  bool get temEndereco =>
+      (cidade != null && cidade!.trim().isNotEmpty) ||
+      (bairro != null && bairro!.trim().isNotEmpty) ||
+      (rua != null && rua!.trim().isNotEmpty);
+
+  String get enderecoFormatado {
+    final partes = <String>[
+      if (rua != null && rua!.trim().isNotEmpty) rua!.trim(),
+      if (bairro != null && bairro!.trim().isNotEmpty) bairro!.trim(),
+      if (cidade != null && cidade!.trim().isNotEmpty) cidade!.trim(),
+    ];
+    return partes.join(', ');
+  }
+
+  PontoRota copyWith({
+    String? cidade,
+    String? bairro,
+    String? rua,
+    double? latitude,
+    double? longitude,
+  }) {
+    return PontoRota(
+      cidade: cidade ?? this.cidade,
+      bairro: bairro ?? this.bairro,
+      rua: rua ?? this.rua,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        if (cidade != null && cidade!.trim().isNotEmpty)
+          'cidade': cidade!.trim(),
+        if (bairro != null && bairro!.trim().isNotEmpty)
+          'bairro': bairro!.trim(),
+        if (rua != null && rua!.trim().isNotEmpty) 'rua': rua!.trim(),
+        if (latitude != null) 'latitude': latitude,
+        if (longitude != null) 'longitude': longitude,
+      };
+
+  factory PontoRota.fromMap(Map<String, dynamic> map) {
+    return PontoRota(
+      cidade: (map['cidade'] as String?)?.trim(),
+      bairro: (map['bairro'] as String?)?.trim(),
+      rua: (map['rua'] as String?)?.trim(),
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
+    );
+  }
+}
+
 /// Localização opcional da atividade (para exibição e mapa no Analytics).
 class LocalizacaoAtividade {
   const LocalizacaoAtividade({
     this.nomeLocal,
     this.latitude,
     this.longitude,
+    this.cidade,
+    this.bairro,
+    this.rua,
+    this.pontos = const [],
   });
 
   final String? nomeLocal;
   final double? latitude;
   final double? longitude;
+  final String? cidade;
+  final String? bairro;
+  final String? rua;
+  final List<PontoRota> pontos;
 
   bool get temCoordenadas => latitude != null && longitude != null;
+  bool get temEndereco =>
+      (cidade != null && cidade!.trim().isNotEmpty) ||
+      (bairro != null && bairro!.trim().isNotEmpty) ||
+      (rua != null && rua!.trim().isNotEmpty);
+  bool get temPontos => pontos.isNotEmpty;
   bool get temDados =>
-      (nomeLocal != null && nomeLocal!.trim().isNotEmpty) || temCoordenadas;
+      (nomeLocal != null && nomeLocal!.trim().isNotEmpty) ||
+      temCoordenadas ||
+      temEndereco ||
+      temPontos;
+
+  /// Retorna todos os pontos ordenados da rota (incluindo o endereço/GPS
+  /// principal caso [pontos] esteja vazio).
+  List<PontoRota> get todosPontos {
+    if (pontos.isNotEmpty) return pontos;
+    if (temCoordenadas || temEndereco) {
+      return [
+        PontoRota(
+          cidade: cidade,
+          bairro: bairro,
+          rua: rua,
+          latitude: latitude,
+          longitude: longitude,
+        ),
+      ];
+    }
+    return const [];
+  }
 
   Map<String, dynamic> toMap() => {
         if (nomeLocal != null && nomeLocal!.trim().isNotEmpty)
           'nomeLocal': nomeLocal!.trim(),
         if (latitude != null) 'latitude': latitude,
         if (longitude != null) 'longitude': longitude,
+        if (cidade != null && cidade!.trim().isNotEmpty)
+          'cidade': cidade!.trim(),
+        if (bairro != null && bairro!.trim().isNotEmpty)
+          'bairro': bairro!.trim(),
+        if (rua != null && rua!.trim().isNotEmpty) 'rua': rua!.trim(),
+        if (pontos.isNotEmpty)
+          'pontos': pontos.map((p) => p.toMap()).toList(),
       };
 
   factory LocalizacaoAtividade.fromMap(Map<String, dynamic> map) {
+    final rawPontos = map['pontos'];
+    final pontosLidos = rawPontos is List
+        ? rawPontos
+            .whereType<Map>()
+            .map((e) => PontoRota.fromMap(Map<String, dynamic>.from(e)))
+            .toList()
+        : const <PontoRota>[];
+
     return LocalizacaoAtividade(
       nomeLocal: (map['nomeLocal'] as String?)?.trim(),
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
+      cidade: (map['cidade'] as String?)?.trim(),
+      bairro: (map['bairro'] as String?)?.trim(),
+      rua: (map['rua'] as String?)?.trim(),
+      pontos: pontosLidos,
     );
   }
 }
@@ -236,6 +358,27 @@ class AtividadeFisica {
   final LocalizacaoAtividade? localizacao;
   final List<ExercicioMusculacao> exerciciosMusculacao;
   final List<ExercicioDinamico> exerciciosDinamicos;
+
+  AtividadeFisica copyWith({LocalizacaoAtividade? localizacao}) {
+    return AtividadeFisica(
+      id: id,
+      usuarioId: usuarioId,
+      modalidade: modalidade,
+      origem: origem,
+      dataAtividade: dataAtividade,
+      criadoEm: criadoEm,
+      atualizadoEm: atualizadoEm,
+      duracaoSegundos: duracaoSegundos,
+      distanciaKm: distanciaKm,
+      bpmMedio: bpmMedio,
+      bpmMaximo: bpmMaximo,
+      calorias: calorias,
+      observacoes: observacoes,
+      localizacao: localizacao ?? this.localizacao,
+      exerciciosMusculacao: exerciciosMusculacao,
+      exerciciosDinamicos: exerciciosDinamicos,
+    );
+  }
 
   /// Atividades manuais não são elegíveis para rankings competitivos.
   bool get elegivelRanking => origem == OrigemAtividade.dispositivo;

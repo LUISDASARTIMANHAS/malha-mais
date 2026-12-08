@@ -10,9 +10,14 @@ import 'package:malhamais/util/widget/titulo_secao.dart';
 
 /// Card "Activity Summary": distância, calorias ativas e sono.
 class CardResumoAtividade extends StatelessWidget {
-  const CardResumoAtividade({super.key, required this.resumo});
+  const CardResumoAtividade({
+    super.key,
+    required this.resumo,
+    this.aoTocarSono,
+  });
 
   final ResumoDiario resumo;
+  final VoidCallback? aoTocarSono;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +54,7 @@ class CardResumoAtividade extends StatelessWidget {
                   cor: CoresMalha.roxoNeon,
                   valor: Formatadores.duracao(resumo.sonoMinutos),
                   rotulo: 'Sono',
+                  aoTocar: aoTocarSono,
                 ),
               ),
             ],
