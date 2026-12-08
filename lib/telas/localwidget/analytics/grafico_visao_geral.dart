@@ -397,30 +397,35 @@ class _ResumoPontoSelecionado extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: CoresMalha.verdeNeon.withValues(alpha: 0.35)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            ponto.rotulo,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Text(
+              ponto.rotulo,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
-          ),
-          _ChipValor(
-            cor: CoresMalha.verdeNeon,
-            texto: '${_formatarK(ponto.stepsK)} steps',
-          ),
-          _ChipValor(
-            cor: CoresMalha.verdeEsmeralda,
-            texto: '${_formatarK(ponto.caloriesK)} kcal',
-          ),
-          _ChipValor(
-            cor: CoresMalha.roxoNeon,
-            texto: '${_formatarK(ponto.activeTimeK)} min',
-          ),
-        ],
+            const SizedBox(width: 12),
+            _ChipValor(
+              cor: CoresMalha.verdeNeon,
+              texto: '${_formatarK(ponto.stepsK)} steps',
+            ),
+            const SizedBox(width: 12),
+            _ChipValor(
+              cor: CoresMalha.verdeEsmeralda,
+              texto: '${_formatarK(ponto.caloriesK)} kcal',
+            ),
+            const SizedBox(width: 12),
+            _ChipValor(
+              cor: CoresMalha.roxoNeon,
+              texto: '${_formatarK(ponto.activeTimeK)} min',
+            ),
+          ],
+        ),
       ),
     );
   }

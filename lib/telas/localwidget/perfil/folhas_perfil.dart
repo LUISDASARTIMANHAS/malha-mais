@@ -161,24 +161,29 @@ class _FolhaEditarPerfilState extends State<FolhaEditarPerfil> {
                 child: AvatarPerfil(nome: perfil.nome, fotoUrl: perfil.fotoUrl),
               ),
               const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  TextButton.icon(
-                    onPressed: ocupado
-                        ? null
-                        : () => _executarFoto(widget.controle.escolherFoto),
-                    icon: const Icon(Icons.photo_library_outlined, size: 18),
-                    label: const Text('Alterar foto'),
+              Center(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextButton.icon(
+                        onPressed: ocupado
+                            ? null
+                            : () => _executarFoto(widget.controle.escolherFoto),
+                        icon: const Icon(Icons.photo_library_outlined, size: 18),
+                        label: const Text('Alterar foto'),
+                      ),
+                      if (perfil.fotoUrl != null)
+                        TextButton(
+                          onPressed: ocupado
+                              ? null
+                              : () => _executarFoto(widget.controle.removerFoto),
+                          child: const Text('Remover'),
+                        ),
+                    ],
                   ),
-                  if (perfil.fotoUrl != null)
-                    TextButton(
-                      onPressed: ocupado
-                          ? null
-                          : () => _executarFoto(widget.controle.removerFoto),
-                      child: const Text('Remover'),
-                    ),
-                ],
+                ),
               ),
               const SizedBox(height: 8),
               TextFormField(

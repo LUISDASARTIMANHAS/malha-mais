@@ -468,30 +468,35 @@ class _DetalheRotaSelecionada extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _MetricaRota(
-                rotulo: 'Distância',
-                valor: '${rota.distanciaKm.toStringAsFixed(1)} km',
-                cor: rota.cor,
-              ),
-              _MetricaRota(
-                rotulo: 'Duração',
-                valor: rota.duracaoTexto,
-                cor: Colors.white,
-              ),
-              _MetricaRota(
-                rotulo: 'Ritmo Médio',
-                valor: rota.ritmoTexto,
-                cor: Colors.white,
-              ),
-              _MetricaRota(
-                rotulo: 'Calorias',
-                valor: '${rota.caloriasKcal} Kcal',
-                cor: CoresMalha.verdeEsmeralda,
-              ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _MetricaRota(
+                  rotulo: 'Distância',
+                  valor: '${rota.distanciaKm.toStringAsFixed(1)} km',
+                  cor: rota.cor,
+                ),
+                const SizedBox(width: 16),
+                _MetricaRota(
+                  rotulo: 'Duração',
+                  valor: rota.duracaoTexto,
+                  cor: Colors.white,
+                ),
+                const SizedBox(width: 16),
+                _MetricaRota(
+                  rotulo: 'Ritmo Médio',
+                  valor: rota.ritmoTexto,
+                  cor: Colors.white,
+                ),
+                const SizedBox(width: 16),
+                _MetricaRota(
+                  rotulo: 'Calorias',
+                  valor: '${rota.caloriasKcal} Kcal',
+                  cor: CoresMalha.verdeEsmeralda,
+                ),
+              ],
+            ),
           ),
         ],
       ),

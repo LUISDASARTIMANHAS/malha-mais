@@ -52,6 +52,12 @@ class ControleTelaDashboard extends ChangeNotifier {
     _notificar();
   }
 
+  /// Registra os minutos de sono de hoje e recarrega o resumo diário.
+  Future<void> registrarSono(int minutos) async {
+    await _servico.salvarSonoMinutos(minutos);
+    await carregar();
+  }
+
   void _notificar() {
     if (!_descartado) notifyListeners();
   }

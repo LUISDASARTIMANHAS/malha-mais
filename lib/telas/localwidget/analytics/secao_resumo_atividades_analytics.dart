@@ -127,15 +127,17 @@ class SecaoResumoAtividadesAnalytics extends StatelessWidget {
                     const Divider(color: CoresMalha.borda),
                     const SizedBox(height: 8),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Volume Total na Musculação',
-                          style: TextStyle(
-                            color: CoresMalha.textoSecundario,
-                            fontSize: 13,
+                        const Expanded(
+                          child: Text(
+                            'Volume Total na Musculação',
+                            style: TextStyle(
+                              color: CoresMalha.textoSecundario,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '${Formatadores.milhar(totalVolumeKg.round())} kg',
                           style: const TextStyle(

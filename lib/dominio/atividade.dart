@@ -307,6 +307,20 @@ class AtividadeFisica {
     return 0;
   }
 
+  /// Estimativa de passos da atividade conforme modalidade, distância e duração.
+  int get passosEstimados {
+    final minutos = duracaoSegundos / 60.0;
+    return switch (modalidade) {
+      ModalidadeAtividade.running => (distanciaKm != null && distanciaKm! > 0)
+          ? (distanciaKm! * 1300).round()
+          : (minutos * 140).round(),
+      ModalidadeAtividade.cycling => 0,
+      ModalidadeAtividade.weightTraining ||
+      ModalidadeAtividade.dynamicExercises =>
+        (minutos * 40).round(),
+    };
+  }
+
   /// Pontuação calculada conforme duração e volume/distância.
   int get pontos {
     final minutos = (duracaoSegundos / 60.0).ceil();
