@@ -6,6 +6,8 @@ Flutter MobileFitness & HealthIA & GamificaçãoMVP Evolutivo
 
 # 1. Visão geral do projeto
 
+[![MALHA+ Android Release](https://github.com/LUISDASARTIMANHAS/malha-mais/actions/workflows/android-release.yml/badge.svg)](https://github.com/LUISDASARTIMANHAS/malha-mais/actions/workflows/android-release.yml)
+
 ## 1.1. Nome do produto
 
 MALHA+ — Plataforma Inteligente de Treinamento Físico

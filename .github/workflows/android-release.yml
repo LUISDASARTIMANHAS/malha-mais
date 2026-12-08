@@ -1,0 +1,126 @@
+
+name: MALHA+ Android Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Configure Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # Cache do Gradle
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # Cache do Flutter e dependências Pub
+      - name: Configure Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.1"
+          cache: true
+
+      # Cache do Android SDK e NDK
+      - name: Cache Android SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/platforms/android-36
+            /usr/local/lib/android/sdk/build-tools/36.0.0
+            /usr/local/lib/android/sdk/ndk/28.2.13676358
+          key: ${{ runner.os }}-android-sdk-36-ndk-28.2.13676358
+
+      # Configuração e instalação do SDK
+      - name: Configure Android SDK
+        shell: bash
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+
+          echo "SDK Manager: $SDKMANAGER"
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+
+          "$SDKMANAGER" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;28.2.13676358"
+
+      # Atualização temporária das versões Android
+      - name: Update Android build configuration
+        shell: bash
+        run: |
+          sed -i \
+            's/version "8.9.1"/version "9.3.2"/' \
+            android/settings.gradle.kts
+
+          sed -i \
+            's/version "2.3.0"/version "2.4.20"/' \
+            android/settings.gradle.kts
+
+          sed -i \
+            's/gradle-8.12-all.zip/gradle-9.5.0-all.zip/' \
+            android/gradle/wrapper/gradle-wrapper.properties
+
+      # Dependências Flutter
+      - name: Install dependencies
+        run: flutter pub get
+
+      # Compilação APK Release
+      - name: Build APK
+        env:
+          androidMapApiKey: ${{ secrets.ANDROID_MAP_API_KEY }}
+        run: |
+          flutter build apk --release \
+            --android-skip-build-dependency-validation
+
+      # Commit automático do APK
+      - name: Commit APK no repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add apks/malha+.apk
+
+          if git diff --cached --quiet; then
+            echo "APK sem alteracoes."
+          else
+            git commit -m "build: atualiza APK MALHA+"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      # Publicação da Release quando houver tag
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: MALHA+ ${{ github.ref_name }}
+          generate_release_notes: true
+          files: apks/malha+.apk
