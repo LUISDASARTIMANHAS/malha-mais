@@ -21,6 +21,8 @@ class CardResumoAtividade extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return CartaoMalha(
       child: Column(
         children: [
@@ -31,7 +33,7 @@ class CardResumoAtividade extends StatelessWidget {
               Expanded(
                 child: MiniCardMetrica(
                   icone: Icons.place_outlined,
-                  cor: CoresMalha.verdeEsmeralda,
+                  cor: cores.esmeralda,
                   valor: Formatadores.decimal(resumo.distanciaKm),
                   unidade: 'km',
                   rotulo: 'Distância',
@@ -41,7 +43,7 @@ class CardResumoAtividade extends StatelessWidget {
               Expanded(
                 child: MiniCardMetrica(
                   icone: Icons.bolt,
-                  cor: CoresMalha.verdeNeon,
+                  cor: cores.neon,
                   valor: '${resumo.caloriasAtivas}',
                   unidade: 'Kcal',
                   rotulo: 'Calorias Ativas',
@@ -51,7 +53,7 @@ class CardResumoAtividade extends StatelessWidget {
               Expanded(
                 child: MiniCardMetrica(
                   icone: Icons.bedtime_outlined,
-                  cor: CoresMalha.roxoNeon,
+                  cor: cores.roxo,
                   valor: Formatadores.duracao(resumo.sonoMinutos),
                   rotulo: 'Sono',
                   aoTocar: aoTocarSono,

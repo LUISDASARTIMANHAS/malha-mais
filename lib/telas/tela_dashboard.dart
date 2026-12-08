@@ -66,13 +66,14 @@ class _TelaDashboardState extends State<TelaDashboard> {
   }
 
   Future<void> _abrirRegistroSono(int minutosAtuais) async {
+    final cores = context.cores;
     final totalMinutos = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       useRootNavigator: true,
       showDragHandle: true,
-      backgroundColor: CoresMalha.cartao,
+      backgroundColor: cores.cartaoApp,
       builder: (_) => _FolhaRegistroSono(minutosIniciais: minutosAtuais),
     );
     if (totalMinutos == null || !mounted) return;
@@ -89,9 +90,11 @@ class _TelaDashboardState extends State<TelaDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return Scaffold(
       key: _chaveScaffold,
-      backgroundColor: CoresMalha.fundo,
+      backgroundColor: cores.fundoApp,
       drawer: MenuLateralMalha(
         nome: widget.nome,
         itens: [
@@ -158,19 +161,19 @@ class _TelaDashboardState extends State<TelaDashboard> {
             aoTocarSono: () => _abrirRegistroSono(resumo.sonoMinutos),
           ),
           const SizedBox(height: 12),
-          Align(
+            Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: () => _irParaAba(_abaAnalytics),
-              icon: const Icon(
+              icon: Icon(
                 Icons.insights,
                 size: 18,
-                color: CoresMalha.verdeNeon,
+                color: context.cores.neon,
               ),
-              label: const Text(
+              label: Text(
                 'Ver estatísticas completas',
                 style: TextStyle(
-                  color: CoresMalha.verdeNeon,
+                  color: context.cores.neon,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -254,6 +257,8 @@ class _FolhaRegistroSonoState extends State<_FolhaRegistroSono> {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -266,18 +271,18 @@ class _FolhaRegistroSonoState extends State<_FolhaRegistroSono> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
+            Text(
               'Registrar Sono',
               style: TextStyle(
-                color: Colors.white,
+                color: cores.textoPrimario,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Informe quanto tempo você dormiu hoje.',
-              style: TextStyle(color: CoresMalha.textoSecundario, fontSize: 13),
+              style: TextStyle(color: cores.textoSecundarioApp, fontSize: 13),
             ),
             const SizedBox(height: 18),
             Row(
@@ -312,8 +317,8 @@ class _FolhaRegistroSonoState extends State<_FolhaRegistroSono> {
             const SizedBox(height: 20),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: CoresMalha.verdeNeon,
-                foregroundColor: CoresMalha.fundo,
+                backgroundColor: cores.neon,
+                foregroundColor: cores.sobreNeon,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -336,6 +341,8 @@ class _FolhaRegistroSonoState extends State<_FolhaRegistroSono> {
     required String rotulo,
     required String sufixo,
   }) {
+    final cores = context.cores;
+
     return TextField(
       controller: controlador,
       keyboardType: TextInputType.number,
@@ -343,21 +350,24 @@ class _FolhaRegistroSonoState extends State<_FolhaRegistroSono> {
         FilteringTextInputFormatter.digitsOnly,
         LengthLimitingTextInputFormatter(2),
       ],
-      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+      style: TextStyle(
+        color: cores.textoPrimario,
+        fontWeight: FontWeight.w700,
+      ),
       decoration: InputDecoration(
         labelText: rotulo,
         suffixText: sufixo,
-        labelStyle: const TextStyle(color: CoresMalha.textoSecundario),
-        suffixStyle: const TextStyle(color: CoresMalha.textoSecundario),
+        labelStyle: TextStyle(color: cores.textoSecundarioApp),
+        suffixStyle: TextStyle(color: cores.textoSecundarioApp),
         filled: true,
-        fillColor: CoresMalha.fundo,
+        fillColor: cores.fundoApp,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoresMalha.borda),
+          borderSide: BorderSide(color: cores.bordaApp),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: CoresMalha.roxoNeon),
+          borderSide: BorderSide(color: cores.roxo),
         ),
       ),
     );

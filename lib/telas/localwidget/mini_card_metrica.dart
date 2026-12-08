@@ -25,12 +25,13 @@ class MiniCardMetrica extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
     final conteudo = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
+        color: cores.superficieSutil,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: CoresMalha.borda),
+        border: Border.all(color: cores.bordaApp),
       ),
       child: Column(
         children: [
@@ -49,7 +50,7 @@ class MiniCardMetrica extends StatelessWidget {
               TextSpan(
                 text: valor,
                 style: tema.titleMedium?.copyWith(
-                  color: Colors.white,
+                  color: cores.textoPrimario,
                   fontWeight: FontWeight.w800,
                 ),
                 children: [
@@ -57,7 +58,7 @@ class MiniCardMetrica extends StatelessWidget {
                     TextSpan(
                       text: ' $unidade',
                       style: tema.labelSmall?.copyWith(
-                        color: CoresMalha.textoSecundario,
+                        color: cores.textoSecundarioApp,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -74,7 +75,7 @@ class MiniCardMetrica extends StatelessWidget {
                 Text(
                   rotulo,
                   style: tema.bodySmall?.copyWith(
-                    color: CoresMalha.textoSecundario,
+                    color: cores.textoSecundarioApp,
                   ),
                 ),
                 if (aoTocar != null) ...[

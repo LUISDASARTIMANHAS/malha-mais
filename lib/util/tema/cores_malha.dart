@@ -20,6 +20,9 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
     required this.esmeralda,
     required this.bordaApp,
     required this.intensidadeBrilho,
+    this.textoPrimario = const Color(0xFFFFFFFF),
+    this.textoSecundarioApp = const Color(0xFF8C93AB),
+    this.superficieSutil = const Color(0x0FFFFFFF),
   });
 
   // ---------------------------------------------------------------------------
@@ -57,6 +60,15 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
   /// Opacidade base dos efeitos de glow.
   final double intensidadeBrilho;
 
+  /// Cor principal de texto e ícones sobre [fundoApp] e [cartaoApp].
+  final Color textoPrimario;
+
+  /// Cor secundária de texto e rótulos de apoio.
+  final Color textoSecundarioApp;
+
+  /// Fundo translúcido para chips, mini-cards e botões sutis.
+  final Color superficieSutil;
+
   static const escuro = CoresMalha(
     fundoApp: Color(0xFF080A14),
     cartaoApp: Color(0xFF111523),
@@ -66,6 +78,9 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
     esmeralda: Color(0xFF10B981),
     bordaApp: Color(0x14FFFFFF),
     intensidadeBrilho: 0.18,
+    textoPrimario: Color(0xFFFFFFFF),
+    textoSecundarioApp: Color(0xFF8C93AB),
+    superficieSutil: Color(0x0FFFFFFF),
   );
 
   static const claro = CoresMalha(
@@ -77,6 +92,9 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
     esmeralda: Color(0xFF047857),
     bordaApp: Color(0x14000000),
     intensidadeBrilho: 0.08,
+    textoPrimario: Color(0xFF111827),
+    textoSecundarioApp: Color(0xFF5B647A),
+    superficieSutil: Color(0x0A000000),
   );
 
   @override
@@ -89,6 +107,9 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
     Color? esmeralda,
     Color? bordaApp,
     double? intensidadeBrilho,
+    Color? textoPrimario,
+    Color? textoSecundarioApp,
+    Color? superficieSutil,
   }) {
     return CoresMalha(
       fundoApp: fundoApp ?? this.fundoApp,
@@ -99,6 +120,9 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
       esmeralda: esmeralda ?? this.esmeralda,
       bordaApp: bordaApp ?? this.bordaApp,
       intensidadeBrilho: intensidadeBrilho ?? this.intensidadeBrilho,
+      textoPrimario: textoPrimario ?? this.textoPrimario,
+      textoSecundarioApp: textoSecundarioApp ?? this.textoSecundarioApp,
+      superficieSutil: superficieSutil ?? this.superficieSutil,
     );
   }
 
@@ -115,6 +139,13 @@ class CoresMalha extends ThemeExtension<CoresMalha> {
       bordaApp: Color.lerp(bordaApp, other.bordaApp, t)!,
       intensidadeBrilho:
           intensidadeBrilho + (other.intensidadeBrilho - intensidadeBrilho) * t,
+      textoPrimario: Color.lerp(textoPrimario, other.textoPrimario, t)!,
+      textoSecundarioApp: Color.lerp(
+        textoSecundarioApp,
+        other.textoSecundarioApp,
+        t,
+      )!,
+      superficieSutil: Color.lerp(superficieSutil, other.superficieSutil, t)!,
     );
   }
 }

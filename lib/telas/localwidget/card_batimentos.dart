@@ -15,9 +15,10 @@ class CardBatimentos extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
 
     return CartaoMalha(
-      corBrilho: CoresMalha.verdeNeon,
+      corBrilho: cores.neon,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -40,7 +41,7 @@ class CardBatimentos extends StatelessWidget {
                 child: Text(
                   'Batimentos Cardíacos',
                   style: tema.titleMedium?.copyWith(
-                    color: Colors.white,
+                    color: cores.textoPrimario,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -57,7 +58,7 @@ class CardBatimentos extends StatelessWidget {
                           ? '${resumo.batimentoAtual}'
                           : '--',
                       style: tema.headlineMedium?.copyWith(
-                        color: CoresMalha.verdeNeon,
+                        color: cores.neon,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -65,7 +66,7 @@ class CardBatimentos extends StatelessWidget {
                     Text(
                       'BPM',
                       style: tema.labelMedium?.copyWith(
-                        color: CoresMalha.textoSecundario,
+                        color: cores.textoSecundarioApp,
                       ),
                     ),
                   ],

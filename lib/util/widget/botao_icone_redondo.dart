@@ -22,11 +22,13 @@ class BotaoIconeRedondo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return Tooltip(
       message: dica,
       child: Material(
-        color: Colors.white.withValues(alpha: 0.06),
-        shape: CircleBorder(side: BorderSide(color: CoresMalha.borda)),
+        color: cores.superficieSutil,
+        shape: CircleBorder(side: BorderSide(color: cores.bordaApp)),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: aoTocar,
@@ -35,7 +37,7 @@ class BotaoIconeRedondo extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(icone, color: Colors.white, size: 22),
+                Icon(icone, color: cores.textoPrimario, size: 22),
                 if (mostrarBadge)
                   Positioned(
                     top: 10,
@@ -44,9 +46,9 @@ class BotaoIconeRedondo extends StatelessWidget {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: CoresMalha.verdeNeon,
+                        color: cores.neon,
                         shape: BoxShape.circle,
-                        border: Border.all(color: CoresMalha.fundo, width: 1.5),
+                        border: Border.all(color: cores.fundoApp, width: 1.5),
                       ),
                     ),
                   ),
