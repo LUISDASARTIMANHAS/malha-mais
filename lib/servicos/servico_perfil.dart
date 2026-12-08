@@ -5,8 +5,8 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:malhamais/dominio/perfil_usuario.dart';
+import 'package:malhamais/servicos/servico_foto_perfil.dart';
 
 /// Resultado de uma operação do perfil.
 class ResultadoOperacao {
@@ -18,21 +18,21 @@ class ResultadoOperacao {
   bool get sucesso => mensagemErro == null;
 }
 
-/// Acesso a perfil, progresso e foto (Firestore, Auth e Storage).
+/// Acesso a perfil, progresso e sincronização da foto de perfil.
 class ServicoPerfil {
   ServicoPerfil({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
-    FirebaseStorage? storage,
+    ServicoFotoPerfil? fotoLocal,
   }) : _firestore = firestore ?? FirebaseFirestore.instance,
        _auth = auth ?? FirebaseAuth.instance,
-       _storage = storage ?? FirebaseStorage.instance;
+       _fotoLocal = fotoLocal ?? ServicoFotoPerfil();
 
   static const int _tamanhoMaximoFoto = 2 * 1024 * 1024;
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
-  final FirebaseStorage _storage;
+  final ServicoFotoPerfil _fotoLocal;
 
   DocumentReference<Map<String, dynamic>> _doc(String uid) =>
       _firestore.collection('usuarios').doc(uid);
@@ -108,7 +108,8 @@ class ServicoPerfil {
     );
   }
 
-  /// Envia a foto de perfil (valida tamanho e formato pelos bytes).
+  /// Salva a foto de perfil localmente e sincroniza no Firestore quando
+  /// dentro do limite de tamanho do documento.
   ///
   /// @param usuario usuário autenticado.
   /// @param bytes conteúdo da imagem.
@@ -116,59 +117,48 @@ class ServicoPerfil {
     if (bytes.length > _tamanhoMaximoFoto) {
       return const ResultadoOperacao.erro('A imagem excede 2 MB.');
     }
-    final tipo = _tipoImagem(bytes);
-    if (tipo == null) {
+    final dataUri = await _fotoLocal.salvarLocal(usuario.uid, bytes);
+    if (dataUri == null) {
       return const ResultadoOperacao.erro(
         'Formato não suportado. Use JPEG ou PNG.',
       );
     }
-    return _proteger(
-      () async {
-        final ref = _storage.ref('avatares/${usuario.uid}/perfil');
-        await ref.putData(bytes, SettableMetadata(contentType: tipo));
-        final url = await ref.getDownloadURL();
-        // O "v" evita cache de uma foto antiga (o caminho é sempre o mesmo).
-        await _doc(usuario.uid).set({
-          'fotoUrl': '$url&v=${DateTime.now().millisecondsSinceEpoch}',
-        }, SetOptions(merge: true));
-      },
-      limite: const Duration(seconds: 40),
-      enfileiravel: false,
-    );
+
+    if (dataUri.length <= ServicoFotoPerfil.limiteCaracteresFirestore) {
+      try {
+        await _doc(usuario.uid)
+            .set({'fotoUrl': dataUri}, SetOptions(merge: true))
+            .timeout(const Duration(seconds: 12));
+      } catch (_) {
+        // Mantém a foto salva localmente mesmo sem rede ou sincronização remota.
+      }
+    }
+    return const ResultadoOperacao.sucesso();
   }
 
-  /// Remove a foto de perfil.
-  Future<ResultadoOperacao> removerFoto(User usuario) {
+  /// Remove a foto de perfil localmente e no Firestore.
+  Future<ResultadoOperacao> removerFoto(User usuario) async {
+    await _fotoLocal.removerLocal(usuario.uid);
     return _proteger(() async {
       await _doc(
         usuario.uid,
       ).set({'fotoUrl': FieldValue.delete()}, SetOptions(merge: true));
-      try {
-        await _storage.ref('avatares/${usuario.uid}/perfil').delete();
-      } on FirebaseException {
-        // Arquivo já inexistente: nada a fazer.
-      }
     });
+  }
+
+  /// Carrega a foto salva localmente para o [uid], se existir.
+  Future<String?> carregarFotoLocal(String uid) => _fotoLocal.carregarLocal(uid);
+
+  /// Atualiza o cache local caso o perfil sincronizado traga uma foto Data URI.
+  Future<void> sincronizarFotoLocal(String uid, String? fotoUrl) async {
+    if (fotoUrl != null && ServicoFotoPerfil.ehDataUriImagem(fotoUrl)) {
+      await _fotoLocal.salvarDataUriLocal(uid, fotoUrl);
+    }
   }
 
   String _nomePadrao(User usuario) {
     final nome = usuario.displayName?.trim() ?? '';
     return nome.isNotEmpty ? nome : (usuario.email ?? '');
-  }
-
-  /// Detecta o tipo real pelos primeiros bytes (não confia em extensão).
-  String? _tipoImagem(Uint8List b) {
-    if (b.length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF) {
-      return 'image/jpeg';
-    }
-    if (b.length > 4 &&
-        b[0] == 0x89 &&
-        b[1] == 0x50 &&
-        b[2] == 0x4E &&
-        b[3] == 0x47) {
-      return 'image/png';
-    }
-    return null;
   }
 
   /// Executa uma ação traduzindo falhas em mensagens seguras.

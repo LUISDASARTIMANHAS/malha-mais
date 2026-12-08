@@ -29,21 +29,33 @@ class ControleTelaPerfil extends ChangeNotifier {
 
   PerfilUsuario? _perfil;
   ProgressoAtual _progresso = ProgressoAtual.vazio;
+  String? _fotoLocal;
   String? _erro;
   bool _ocupado = false;
   bool _descartado = false;
 
-  PerfilUsuario? get perfil => _perfil;
+  PerfilUsuario? get perfil {
+    final p = _perfil;
+    if (p == null) return null;
+    if (p.fotoUrl != null || _fotoLocal == null) return p;
+    return p.copyWith(fotoUrl: _fotoLocal);
+  }
   ProgressoAtual get progresso => _progresso;
   String? get erro => _erro;
   bool get ocupado => _ocupado;
 
   void _assinar() {
+    unawaited(_carregarFotoLocal());
     _subPerfil = _servico
         .observarPerfil(_usuario)
         .listen(
           (perfil) {
             _perfil = perfil;
+            if (perfil.fotoUrl != null) {
+              unawaited(
+                _servico.sincronizarFotoLocal(_usuario.uid, perfil.fotoUrl),
+              );
+            }
             _erro = null;
             _notificar();
           },
@@ -152,7 +164,15 @@ class ControleTelaPerfil extends ChangeNotifier {
     return _executar(() => _servico.enviarRedefinicaoSenha(email));
   }
 
-  /// Abre a galeria e envia a foto escolhida.
+  Future<void> _carregarFotoLocal() async {
+    final local = await _servico.carregarFotoLocal(_usuario.uid);
+    if (local != null && _fotoLocal != local) {
+      _fotoLocal = local;
+      _notificar();
+    }
+  }
+
+  /// Abre a galeria e salva a foto localmente com sincronização no perfil.
   Future<ResultadoOperacao> escolherFoto() async {
     try {
       final arquivo = await _seletor.pickImage(
@@ -163,14 +183,27 @@ class ControleTelaPerfil extends ChangeNotifier {
       );
       if (arquivo == null) return const ResultadoOperacao.sucesso();
       final bytes = await arquivo.readAsBytes();
-      return _executar(() => _servico.enviarFoto(_usuario, bytes));
+      final resultado = await _executar(
+        () => _servico.enviarFoto(_usuario, bytes),
+      );
+      if (resultado.sucesso) {
+        await _carregarFotoLocal();
+      }
+      return resultado;
     } catch (_) {
       return const ResultadoOperacao.erro('Não foi possível abrir a galeria.');
     }
   }
 
-  Future<ResultadoOperacao> removerFoto() =>
-      _executar(() => _servico.removerFoto(_usuario));
+  Future<ResultadoOperacao> removerFoto() async {
+    final resultado = await _executar(() => _servico.removerFoto(_usuario));
+    _fotoLocal = null;
+    if (_perfil?.fotoUrl != null) {
+      _perfil = _perfil!.copyWith(limparFoto: true);
+    }
+    _notificar();
+    return resultado;
+  }
 
   void _notificar() {
     if (!_descartado) notifyListeners();

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:malhamais/dominio/perfil_usuario.dart';
+import 'package:malhamais/servicos/servico_foto_perfil.dart';
 import 'package:malhamais/telas/localwidget/perfil/cartao_malha.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
 import 'package:malhamais/util/widget/avatar_inicial.dart';
@@ -50,17 +51,31 @@ class AvatarPerfil extends StatelessWidget {
           child: ClipOval(
             child: SizedBox.square(
               dimension: raio * 2,
-              child: fotoUrl == null
-                  ? inicial
-                  : Image.network(
-                      fotoUrl!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => inicial,
-                    ),
+              child: _construirImagem(inicial),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _construirImagem(Widget fallback) {
+    final url = fotoUrl;
+    if (url == null) return fallback;
+
+    final bytesLocais = ServicoFotoPerfil.decodificarDataUri(url);
+    if (bytesLocais != null) {
+      return Image.memory(
+        bytesLocais,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => fallback,
+      );
+    }
+
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => fallback,
     );
   }
 }
