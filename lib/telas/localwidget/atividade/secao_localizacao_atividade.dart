@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/dominio/perfil_usuario.dart';
 import 'package:malhamais/telas/controle_interacao/controle_registrar_atividade.dart';
 import 'package:malhamais/telas/localwidget/atividade/campo_escuro_atividade.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
@@ -11,9 +12,16 @@ import 'package:malhamais/util/widget/cartao_malha.dart';
 /// `bairro`, `rua`), permitindo adicionar pontos infinitos (Ponto A, B, C, D...)
 /// para formar a linha de rota no mapa da aba Estatísticas.
 class SecaoLocalizacaoAtividade extends StatefulWidget {
-  const SecaoLocalizacaoAtividade({super.key, required this.controle});
+  const SecaoLocalizacaoAtividade({
+    super.key,
+    required this.controle,
+    this.localizacoesPredefinidas = const [],
+    this.mensagemLocaisSalvos,
+  });
 
   final ControleRegistrarAtividade controle;
+  final List<LocalizacaoPredefinida> localizacoesPredefinidas;
+  final String? mensagemLocaisSalvos;
 
   @override
   State<SecaoLocalizacaoAtividade> createState() =>
@@ -24,6 +32,7 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
   final _cidadeController = TextEditingController();
   final _bairroController = TextEditingController();
   final _ruaController = TextEditingController();
+  String? _localizacaoSelecionadaId;
 
   @override
   void dispose() {
@@ -52,6 +61,27 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
     _bairroController.clear();
     _ruaController.clear();
     setState(() {});
+  }
+
+  void _adicionarLocalizacaoSalva() {
+    final id = _localizacaoSelecionadaId;
+    if (id == null) return;
+    LocalizacaoPredefinida? local;
+    for (final item in widget.localizacoesPredefinidas) {
+      if (item.id == id) {
+        local = item;
+        break;
+      }
+    }
+    if (local == null) return;
+    widget.controle.adicionarPontoRota(
+      PontoRota(
+        cidade: local.cidade,
+        bairro: local.bairro,
+        rua: local.rua,
+      ),
+    );
+    setState(() => _localizacaoSelecionadaId = null);
   }
 
   @override
@@ -102,6 +132,48 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
             ),
           ),
           const SizedBox(height: 4),
+          if (widget.mensagemLocaisSalvos != null) ...[
+            Text(
+              widget.mensagemLocaisSalvos!,
+              style: const TextStyle(
+                color: CoresMalha.textoSecundario,
+                fontSize: 11.5,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (widget.localizacoesPredefinidas.isNotEmpty) ...[
+            DropdownButtonFormField<String>(
+              initialValue: _localizacaoSelecionadaId,
+              decoration: const InputDecoration(
+                labelText: 'Localização salva',
+                prefixIcon: Icon(Icons.bookmark_outline),
+              ),
+              items: [
+                for (final local in widget.localizacoesPredefinidas)
+                  DropdownMenuItem(
+                    value: local.id,
+                    child: Text(
+                      '${local.rotulo} — ${local.enderecoFormatado}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: (id) => setState(() => _localizacaoSelecionadaId = id),
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _localizacaoSelecionadaId == null
+                    ? null
+                    : _adicionarLocalizacaoSalva,
+                icon: const Icon(Icons.playlist_add, size: 18),
+                label: const Text('Adicionar local salvo à rota'),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           const Text(
             'Informe os endereços do Ponto A até o Ponto B e adicione quantos pontos extras desejar (C, D...) para formar a linha da rota.',
             style: TextStyle(

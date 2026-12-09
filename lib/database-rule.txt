@@ -17,6 +17,12 @@ service cloud.firestore {
     }
     function dadosValidos(d) {
       return (!('nome' in d) || (d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 60))
+        && (!('cidade' in d) || (d.cidade is string && d.cidade.size() <= 120))
+        && (!('estado' in d) || d.estado in [
+          'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+          'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+          'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+        ])
         && numeroEntre(d, 'alturaCm', 100, 250)
         && numeroEntre(d, 'pesoKg', 20, 400)
         && numeroEntre(d, 'pesoMetaKg', 20, 400)
@@ -78,14 +84,14 @@ service cloud.firestore {
       allow create: if dono(uid)
         && request.resource.data.keys().hasOnly([
           'nome', 'email', 'criadoEm', 'dataNascimento', 'genero', 'alturaCm',
-          'pesoKg', 'pesoMetaKg', 'metas', 'modalidades', 'unidades',
+          'pesoKg', 'pesoMetaKg', 'cidade', 'estado', 'metas', 'modalidades', 'unidades',
           'visibilidade', 'notificacoes', 'fotoUrl', 'localizacoesPredefinidas'])
         && dadosValidos(request.resource.data);
 
       allow update: if dono(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'nome', 'dataNascimento', 'genero', 'alturaCm', 'pesoKg', 'pesoMetaKg',
-          'metas', 'modalidades', 'unidades', 'visibilidade', 'notificacoes',
+          'cidade', 'estado', 'metas', 'modalidades', 'unidades', 'visibilidade', 'notificacoes',
           'fotoUrl', 'localizacoesPredefinidas'])
         && dadosValidos(request.resource.data);
 

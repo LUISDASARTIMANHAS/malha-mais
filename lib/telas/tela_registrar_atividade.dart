@@ -1,7 +1,10 @@
 // lib/telas/tela_registrar_atividade.dart
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/dominio/perfil_usuario.dart';
+import 'package:malhamais/servicos/servico_perfil.dart';
 import 'package:malhamais/telas/controle_interacao/controle_registrar_atividade.dart';
 import 'package:malhamais/telas/localwidget/atividade/card_workout_summary.dart';
 import 'package:malhamais/telas/localwidget/atividade/formulario_dinamicos.dart';
@@ -31,6 +34,7 @@ class TelaRegistrarAtividade extends StatefulWidget {
 
 class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
   late final ControleRegistrarAtividade _controle;
+  late final Stream<PerfilUsuario>? _perfil;
 
   @override
   void initState() {
@@ -39,6 +43,10 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
       modalidadeInicial: widget.modalidadeInicial,
       atividadeEmEdicao: widget.atividadeParaEditar,
     );
+    final usuario = FirebaseAuth.instance.currentUser;
+    _perfil = usuario == null
+        ? null
+        : ServicoPerfil().observarPerfil(usuario);
   }
 
   @override
@@ -107,6 +115,35 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
     };
   }
 
+  Widget _secaoLocalizacao() {
+    final perfil = _perfil;
+    if (perfil == null) {
+      return SecaoLocalizacaoAtividade(
+        controle: _controle,
+        mensagemLocaisSalvos: 'Entre na sua conta para carregar locais salvos.',
+      );
+    }
+
+    return StreamBuilder<PerfilUsuario>(
+      stream: perfil,
+      builder: (context, snapshot) {
+        final mensagem = snapshot.hasError
+            ? 'Não foi possível carregar os locais salvos.'
+            : snapshot.connectionState == ConnectionState.waiting
+            ? 'Carregando locais salvos...'
+            : snapshot.data == null
+            ? 'Perfil indisponível para carregar locais salvos.'
+            : null;
+        return SecaoLocalizacaoAtividade(
+          controle: _controle,
+          localizacoesPredefinidas:
+              snapshot.data?.localizacoesPredefinidas ?? const [],
+          mensagemLocaisSalvos: mensagem,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -171,7 +208,7 @@ class _TelaRegistrarAtividadeState extends State<TelaRegistrarAtividade> {
                           ),
                           if (_controle.origem == OrigemAtividade.manual) ...[
                             const SizedBox(height: 16),
-                            SecaoLocalizacaoAtividade(controle: _controle),
+                            _secaoLocalizacao(),
                             const SizedBox(height: 18),
                             CardWorkoutSummary(controle: _controle),
                           ],

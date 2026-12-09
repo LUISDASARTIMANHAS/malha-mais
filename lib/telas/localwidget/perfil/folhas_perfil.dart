@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:malhamais/dominio/estado_brasileiro.dart';
 import 'package:malhamais/dominio/perfil_usuario.dart';
 import 'package:malhamais/servicos/servico_perfil.dart';
 import 'package:malhamais/telas/controle_interacao/controle_tela_perfil.dart';
@@ -263,8 +264,10 @@ class _FolhaEditarDadosState extends State<FolhaEditarDados> {
   late final TextEditingController _altura;
   late final TextEditingController _peso;
   late final TextEditingController _meta;
+  late final TextEditingController _cidade;
   DateTime? _nascimento;
   Genero? _genero;
+  EstadoBrasileiro? _estado;
   String? _erro;
 
   @override
@@ -283,8 +286,10 @@ class _FolhaEditarDadosState extends State<FolhaEditarDados> {
     _meta = TextEditingController(
       text: texto(p.pesoMetaKg, (v) => Unidades.pesoParaExibir(v, _unidades)),
     );
+    _cidade = TextEditingController(text: p.cidade ?? '');
     _nascimento = p.dataNascimento;
     _genero = p.genero;
+    _estado = p.estado;
   }
 
   @override
@@ -292,6 +297,7 @@ class _FolhaEditarDadosState extends State<FolhaEditarDados> {
     _altura.dispose();
     _peso.dispose();
     _meta.dispose();
+    _cidade.dispose();
     super.dispose();
   }
 
@@ -326,6 +332,8 @@ class _FolhaEditarDadosState extends State<FolhaEditarDados> {
       alturaCm: _paraMetrico(_altura, Unidades.alturaParaCm),
       pesoKg: _paraMetrico(_peso, Unidades.pesoParaKg),
       pesoMetaKg: _paraMetrico(_meta, Unidades.pesoParaKg),
+      cidade: _cidade.text,
+      estado: _estado,
     );
     if (!mounted) return;
     if (r.sucesso) {
@@ -376,10 +384,38 @@ class _FolhaEditarDadosState extends State<FolhaEditarDados> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Informações pessoais',
+              'Dados pessoais e localização',
               style: tema.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _cidade,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              maxLength: 120,
+              decoration: const InputDecoration(
+                labelText: 'Cidade onde mora',
+                prefixIcon: Icon(Icons.location_city_outlined),
+                counterText: '',
+              ),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<EstadoBrasileiro>(
+              initialValue: _estado,
+              decoration: const InputDecoration(
+                labelText: 'Estado',
+                prefixIcon: Icon(Icons.map_outlined),
+              ),
+              items: [
+                for (final estado in EstadoBrasileiro.values)
+                  DropdownMenuItem(
+                    value: estado,
+                    child: Text('${estado.nome} (${estado.sigla})'),
+                  ),
+              ],
+              onChanged: (estado) => setState(() => _estado = estado),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
@@ -442,6 +478,129 @@ class _FolhaEditarDadosState extends State<FolhaEditarDados> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class FolhaLocalizacaoPredefinida extends StatefulWidget {
+  const FolhaLocalizacaoPredefinida({super.key});
+
+  static Future<LocalizacaoPredefinida?> abrir(BuildContext context) {
+    return showModalBottomSheet<LocalizacaoPredefinida>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (contexto) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(contexto).bottom,
+        ),
+        child: const SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: FolhaLocalizacaoPredefinida(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  State<FolhaLocalizacaoPredefinida> createState() =>
+      _FolhaLocalizacaoPredefinidaState();
+}
+
+class _FolhaLocalizacaoPredefinidaState
+    extends State<FolhaLocalizacaoPredefinida> {
+  final _formKey = GlobalKey<FormState>();
+  final _rotulo = TextEditingController();
+  final _cidade = TextEditingController();
+  final _bairro = TextEditingController();
+  final _rua = TextEditingController();
+
+  @override
+  void dispose() {
+    _rotulo.dispose();
+    _cidade.dispose();
+    _bairro.dispose();
+    _rua.dispose();
+    super.dispose();
+  }
+
+  void _salvar() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    Navigator.of(context).pop(
+      LocalizacaoPredefinida.nova(
+        rotulo: _rotulo.text,
+        cidade: _cidade.text,
+        bairro: _bairro.text,
+        rua: _rua.text,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Nova localização',
+            style: tema.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            controller: _rotulo,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 60,
+            validator: (valor) => valor == null || valor.trim().isEmpty
+                ? 'Informe um nome para o local.'
+                : null,
+            decoration: const InputDecoration(
+              labelText: 'Nome (ex.: Casa, Trabalho)',
+              prefixIcon: Icon(Icons.bookmark_outline),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _cidade,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 120,
+            validator: (valor) => valor == null || valor.trim().isEmpty
+                ? 'Informe a cidade.'
+                : null,
+            decoration: const InputDecoration(
+              labelText: 'Cidade',
+              prefixIcon: Icon(Icons.location_city_outlined),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _bairro,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 120,
+            decoration: const InputDecoration(labelText: 'Bairro (opcional)'),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _rua,
+            textCapitalization: TextCapitalization.words,
+            maxLength: 180,
+            decoration: const InputDecoration(
+              labelText: 'Rua / Avenida (opcional)',
+            ),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: _salvar,
+            child: const Text('Salvar localização'),
+          ),
+        ],
       ),
     );
   }

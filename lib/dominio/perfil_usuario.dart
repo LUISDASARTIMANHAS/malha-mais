@@ -1,6 +1,7 @@
 // lib/dominio/perfil_usuario.dart
 
 import 'package:malhamais/servicos/servico_foto_perfil.dart';
+import 'package:malhamais/dominio/estado_brasileiro.dart';
 
 enum Genero {
   feminino('Feminino'),
@@ -47,6 +48,28 @@ T? _enumPorNome<T extends Enum>(List<T> valores, Object? nome) {
     if (valor.name == nome) return valor;
   }
   return null;
+}
+
+List<LocalizacaoPredefinida> _localizacoesPredefinidas(Object? bruto) {
+  if (bruto is! List) return const [];
+  final locais = <LocalizacaoPredefinida>[];
+  final ids = <String>{};
+  for (final item in bruto) {
+    if (item is! Map || !item.keys.every((chave) => chave is String)) {
+      continue;
+    }
+    final local = LocalizacaoPredefinida.fromMap(
+      Map<String, dynamic>.from(item),
+    );
+    if (local.id.isEmpty ||
+        local.rotulo.isEmpty ||
+        local.cidade.isEmpty ||
+        !ids.add(local.id)) {
+      continue;
+    }
+    locais.add(local);
+  }
+  return locais;
 }
 
 /// Aceita URLs https ou Data URIs de imagem (evita esquemas inesperados vindos do banco).
@@ -190,12 +213,17 @@ class LocalizacaoPredefinida {
   };
 
   factory LocalizacaoPredefinida.fromMap(Map<String, dynamic> map) {
+    String texto(String chave) {
+      final valor = map[chave];
+      return valor is String ? valor.trim() : '';
+    }
+
     return LocalizacaoPredefinida(
-      id: (map['id'] as String?)?.trim() ?? '',
-      rotulo: (map['rotulo'] as String?)?.trim() ?? '',
-      cidade: (map['cidade'] as String?)?.trim() ?? '',
-      bairro: (map['bairro'] as String?)?.trim() ?? '',
-      rua: (map['rua'] as String?)?.trim() ?? '',
+      id: texto('id'),
+      rotulo: texto('rotulo'),
+      cidade: texto('cidade'),
+      bairro: texto('bairro'),
+      rua: texto('rua'),
     );
   }
 
@@ -239,6 +267,8 @@ class PerfilUsuario {
     required this.nome,
     required this.email,
     this.fotoUrl,
+    this.cidade,
+    this.estado,
     this.premium = false,
     this.dataNascimento,
     this.genero,
@@ -256,7 +286,8 @@ class PerfilUsuario {
   final String nome;
   final String email;
   final String? fotoUrl;
-  
+  final String? cidade;
+  final EstadoBrasileiro? estado;
 
   PerfilUsuario copyWith({
     String? fotoUrl,
@@ -267,6 +298,8 @@ class PerfilUsuario {
       nome: nome,
       email: email,
       fotoUrl: limparFoto ? null : (fotoUrl ?? this.fotoUrl),
+      cidade: cidade,
+      estado: estado,
       premium: premium,
       dataNascimento: dataNascimento,
       genero: genero,
@@ -319,6 +352,8 @@ class PerfilUsuario {
           : nomePadrao,
       email: email,
       fotoUrl: _urlSegura(m['fotoUrl']),
+      cidade: m['cidade'] is String ? (m['cidade'] as String).trim() : null,
+      estado: EstadoBrasileiro.porSigla(m['estado']),
       premium: m['premium'] == true,
       dataNascimento: m['dataNascimento'] is String
           ? DateTime.tryParse(m['dataNascimento'] as String)
@@ -341,12 +376,7 @@ class PerfilUsuario {
           _enumPorNome(VisibilidadePerfil.values, m['visibilidade']) ??
           VisibilidadePerfil.amigos,
       notificacoes: PreferenciasNotificacao.fromMap(m['notificacoes']),
-      localizacoesPredefinidas: [
-        if (locaisBrutos is List)
-          for (final item in locaisBrutos)
-            if (item is Map)
-              LocalizacaoPredefinida.fromMap(Map<String, dynamic>.from(item)),
-      ],
+      localizacoesPredefinidas: _localizacoesPredefinidas(locaisBrutos),
     );
   }
 

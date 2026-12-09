@@ -23,6 +23,10 @@ class CartaoDadosPessoais extends StatelessWidget {
         ? '—'
         : '${Unidades.formatar(Unidades.pesoParaExibir(kg, s))} ${Unidades.rotuloPeso(s)}';
     final altura = perfil.alturaCm;
+    final residencia = [
+      if (perfil.cidade?.isNotEmpty ?? false) perfil.cidade!,
+      if (perfil.estado != null) perfil.estado!.sigla,
+    ].join(' - ');
 
     return CartaoMalha(
       child: Column(
@@ -58,6 +62,11 @@ class CartaoDadosPessoais extends StatelessWidget {
             icone: Icons.flag_outlined,
             rotulo: 'Peso meta',
             valor: peso(perfil.pesoMetaKg),
+          ),
+          LinhaInfo(
+            icone: Icons.location_on_outlined,
+            rotulo: 'Cidade e estado',
+            valor: residencia.isEmpty ? '—' : residencia,
           ),
         ],
       ),

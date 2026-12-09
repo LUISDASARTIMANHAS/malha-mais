@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:malhamais/dominio/estado_brasileiro.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:malhamais/dominio/perfil_usuario.dart';
 import 'package:malhamais/servicos/servico_perfil.dart';
@@ -40,6 +42,7 @@ class ControleTelaPerfil extends ChangeNotifier {
     if (p.fotoUrl != null || _fotoLocal == null) return p;
     return p.copyWith(fotoUrl: _fotoLocal);
   }
+
   ProgressoAtual get progresso => _progresso;
   String? get erro => _erro;
   bool get ocupado => _ocupado;
@@ -98,17 +101,21 @@ class ControleTelaPerfil extends ChangeNotifier {
     }
   }
 
-  /// Salva dados físicos (campos nulos são ignorados).
+  /// Salva dados físicos e residência; cidade/estado vazios são removidos.
   ///
   /// @param alturaCm altura em cm (já convertida).
   /// @param pesoKg peso em kg (já convertido).
   /// @param pesoMetaKg meta de peso em kg (já convertida).
+  /// @param cidade cidade de residência.
+  /// @param estado estado de residência.
   Future<ResultadoOperacao> salvarDadosPessoais({
     DateTime? dataNascimento,
     Genero? genero,
     double? alturaCm,
     double? pesoKg,
     double? pesoMetaKg,
+    String? cidade,
+    EstadoBrasileiro? estado,
   }) {
     return _executar(
       () => _servico.salvarCampos(_usuario.uid, {
@@ -118,6 +125,40 @@ class ControleTelaPerfil extends ChangeNotifier {
         if (alturaCm != null) 'alturaCm': alturaCm,
         if (pesoKg != null) 'pesoKg': pesoKg,
         if (pesoMetaKg != null) 'pesoMetaKg': pesoMetaKg,
+        'cidade': cidade == null || cidade.trim().isEmpty
+            ? FieldValue.delete()
+            : cidade.trim(),
+        'estado': estado?.sigla ?? FieldValue.delete(),
+      }),
+    );
+  }
+
+  Future<ResultadoOperacao> salvarLocalizacoesPredefinidas(
+    List<LocalizacaoPredefinida> locais,
+  ) {
+    if (locais.length > 30) {
+      return Future.value(
+        const ResultadoOperacao.erro(
+          'Você pode salvar até 30 localizações predefinidas.',
+        ),
+      );
+    }
+    if (locais.any(
+      (local) =>
+          local.rotulo.trim().isEmpty ||
+          local.rotulo.trim().length > 60 ||
+          local.cidade.trim().isEmpty ||
+          local.cidade.trim().length > 120 ||
+          local.bairro.trim().length > 120 ||
+          local.rua.trim().length > 180,
+    )) {
+      return Future.value(
+        const ResultadoOperacao.erro('Confira os dados da localização.'),
+      );
+    }
+    return _executar(
+      () => _servico.salvarCampos(_usuario.uid, {
+        'localizacoesPredefinidas': locais.map((local) => local.toMap()).toList(),
       }),
     );
   }
