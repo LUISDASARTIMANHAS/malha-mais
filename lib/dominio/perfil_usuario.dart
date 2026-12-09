@@ -182,12 +182,12 @@ class LocalizacaoPredefinida {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'rotulo': rotulo.trim(),
-        if (cidade.trim().isNotEmpty) 'cidade': cidade.trim(),
-        if (bairro.trim().isNotEmpty) 'bairro': bairro.trim(),
-        if (rua.trim().isNotEmpty) 'rua': rua.trim(),
-      };
+    'id': id,
+    'rotulo': rotulo.trim(),
+    if (cidade.trim().isNotEmpty) 'cidade': cidade.trim(),
+    if (bairro.trim().isNotEmpty) 'bairro': bairro.trim(),
+    if (rua.trim().isNotEmpty) 'rua': rua.trim(),
+  };
 
   factory LocalizacaoPredefinida.fromMap(Map<String, dynamic> map) {
     return LocalizacaoPredefinida(
@@ -198,6 +198,39 @@ class LocalizacaoPredefinida {
       rua: (map['rua'] as String?)?.trim() ?? '',
     );
   }
+
+  /// Cria uma localização com id único (gerado no aparelho).
+  ///
+  /// @param rotulo nome dado pelo usuário (ex.: "Casa").
+  /// @param cidade cidade do local.
+  /// @param bairro bairro (opcional).
+  /// @param rua rua/avenida (opcional).
+  /// @return nova localização.
+  factory LocalizacaoPredefinida.nova({
+    required String rotulo,
+    required String cidade,
+    String bairro = '',
+    String rua = '',
+  }) => LocalizacaoPredefinida(
+    id: DateTime.now().microsecondsSinceEpoch.toString(),
+    rotulo: rotulo.trim(),
+    cidade: cidade.trim(),
+    bairro: bairro.trim(),
+    rua: rua.trim(),
+  );
+
+  LocalizacaoPredefinida copyWith({
+    String? rotulo,
+    String? cidade,
+    String? bairro,
+    String? rua,
+  }) => LocalizacaoPredefinida(
+    id: id,
+    rotulo: rotulo ?? this.rotulo,
+    cidade: cidade ?? this.cidade,
+    bairro: bairro ?? this.bairro,
+    rua: rua ?? this.rua,
+  );
 }
 
 /// Perfil do usuário (documento `usuarios/{uid}` + dados do Auth).
@@ -223,6 +256,7 @@ class PerfilUsuario {
   final String nome;
   final String email;
   final String? fotoUrl;
+  
 
   PerfilUsuario copyWith({
     String? fotoUrl,
