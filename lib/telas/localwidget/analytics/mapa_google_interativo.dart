@@ -2,6 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
@@ -62,8 +63,50 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
     zoom: 4.0,
   );
 
+  static const MethodChannel _canalMapa =
+      MethodChannel('com.pingobras.malhamais/maps');
+  static bool? _cacheChaveConfigurada;
+
   GoogleMapController? _controlador;
   bool _descartado = false;
+  late bool _verificandoChave;
+  bool _chaveDisponivel = false;
+
+  bool get _ehAmbienteTeste =>
+      WidgetsBinding.instance.runtimeType.toString().contains('Test');
+
+  @override
+  void initState() {
+    super.initState();
+    if (_ehAmbienteTeste ||
+        kIsWeb ||
+        defaultTargetPlatform != TargetPlatform.android) {
+      _verificandoChave = false;
+      _chaveDisponivel = true;
+    } else if (_cacheChaveConfigurada != null) {
+      _verificandoChave = false;
+      _chaveDisponivel = _cacheChaveConfigurada!;
+    } else {
+      _verificandoChave = true;
+      _verificarChaveNativa();
+    }
+  }
+
+  Future<void> _verificarChaveNativa() async {
+    bool disponivel = false;
+    try {
+      disponivel =
+          await _canalMapa.invokeMethod<bool>('chaveConfigurada') ?? false;
+    } catch (_) {
+      disponivel = false;
+    }
+    _cacheChaveConfigurada = disponivel;
+    if (!mounted || _descartado) return;
+    setState(() {
+      _chaveDisponivel = disponivel;
+      _verificandoChave = false;
+    });
+  }
 
   @override
   void didUpdateWidget(covariant MapaGoogleInterativo oldWidget) {
@@ -262,6 +305,62 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
 
   @override
   Widget build(BuildContext context) {
+    if (_verificandoChave) {
+      return const ColoredBox(
+        color: Color(0xFF0A0D18),
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: CoresMalha.verdeNeon,
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (!_chaveDisponivel) {
+      return ColoredBox(
+        color: const Color(0xFF0A0D18),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.map_outlined,
+                  color: CoresMalha.verdeNeon.withValues(alpha: 0.75),
+                  size: 32,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Google Maps indisponível neste build',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Configure androidMapApiKey no arquivo .env e gere o APK novamente para ativar o mapa interativo.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: CoresMalha.textoSecundario,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Stack(
       children: [
         GoogleMap(
