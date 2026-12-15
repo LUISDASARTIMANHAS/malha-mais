@@ -5,11 +5,11 @@ import 'package:malhamais/servicos/servico_analytics.dart';
 import 'package:malhamais/servicos/servico_atividades.dart';
 import 'package:malhamais/telas/localwidget/analytics/analise_modalidades_analytics.dart';
 import 'package:malhamais/telas/localwidget/analytics/cabecalho_analytics.dart';
-import 'package:malhamais/telas/localwidget/analytics/folhas_conquistas.dart';
+import 'package:malhamais/telas/localwidget/analytics/folhas_trofeus.dart';
 import 'package:malhamais/telas/localwidget/analytics/grafico_visao_geral.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
 import 'package:malhamais/telas/localwidget/analytics/resumo_metricas_analytics.dart';
-import 'package:malhamais/telas/localwidget/analytics/secao_conquistas.dart';
+import 'package:malhamais/telas/localwidget/analytics/secao_trofeus.dart';
 import 'package:malhamais/telas/localwidget/analytics/secao_recordes_pessoais.dart';
 import 'package:malhamais/telas/localwidget/analytics/seletor_periodo_analytics.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
@@ -239,14 +239,13 @@ class _TelaAnalyticsState extends State<TelaAnalytics> {
                     itens: _dados!.modalidades,
                   ),
                   const SizedBox(height: 22),
-                  SecaoConquistas(
-                    conquistasDestaque: _dados!.conquistas.take(2).toList(),
-                    aoTocarViewAll: () => mostrarListaConquistas(
+                  SecaoTrofeus(
+                    trofeus: _dados!.trofeus,
+                    aoTocarVerTodos: () => mostrarListaTrofeus(
                       context,
-                      _dados!.conquistas,
+                      _dados!.trofeus,
                     ),
-                    aoTocarConquista: (c) =>
-                        mostrarDetalhesConquista(context, c),
+                    aoTocarTrofeu: (t) => mostrarDetalhesTrofeu(context, t),
                   ),
                   const SizedBox(height: 22),
                   SecaoRecordesPessoais(recordes: _dados!.recordes),

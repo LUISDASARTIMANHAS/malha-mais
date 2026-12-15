@@ -8,7 +8,7 @@ import 'package:malhamais/telas/localwidget/analytics/analise_modalidades_analyt
 import 'package:malhamais/telas/localwidget/analytics/grafico_visao_geral.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
 import 'package:malhamais/telas/localwidget/analytics/resumo_metricas_analytics.dart';
-import 'package:malhamais/telas/localwidget/analytics/secao_conquistas.dart';
+import 'package:malhamais/telas/localwidget/analytics/secao_trofeus.dart';
 import 'package:malhamais/telas/localwidget/analytics/secao_recordes_pessoais.dart';
 import 'package:malhamais/telas/localwidget/analytics/seletor_periodo_analytics.dart';
 import 'package:malhamais/util/formatadores.dart';
@@ -22,7 +22,7 @@ class DadosComputadosAnalytics {
     required this.rotasMapa,
     required this.locaisSemCoordenadas,
     required this.modalidades,
-    required this.conquistas,
+    required this.trofeus,
     required this.recordes,
   });
 
@@ -31,7 +31,7 @@ class DadosComputadosAnalytics {
   final List<LocalizacaoRotaAnalytics> rotasMapa;
   final List<String> locaisSemCoordenadas;
   final List<ItemModalidadeAnalytics> modalidades;
-  final List<ConquistaAnalytics> conquistas;
+  final List<TrofeuAnalytics> trofeus;
   final List<RecordePessoalAnalytics> recordes;
 }
 
@@ -89,7 +89,7 @@ class CalculadoraAnalytics {
     final resumo = _calcularResumo(atuais, anteriores);
     final (rotas, locaisSemGps) = _calcularLocalizacoes(atuais);
     final modalidades = _calcularModalidades(atuais);
-    final conquistas = _calcularConquistas(atividades, refDia);
+    final trofeus = _calcularTrofeus(atividades, refDia);
     final recordes = _calcularRecordes(atividades);
 
     return DadosComputadosAnalytics(
@@ -98,7 +98,7 @@ class CalculadoraAnalytics {
       rotasMapa: rotas,
       locaisSemCoordenadas: locaisSemGps,
       modalidades: modalidades,
-      conquistas: conquistas,
+      trofeus: trofeus,
       recordes: recordes,
     );
   }
@@ -340,7 +340,7 @@ class CalculadoraAnalytics {
     return itens;
   }
 
-  static List<ConquistaAnalytics> _calcularConquistas(
+  static List<TrofeuAnalytics> _calcularTrofeus(
     List<AtividadeFisica> todas,
     DateTime refDia,
   ) {
@@ -356,67 +356,51 @@ class CalculadoraAnalytics {
       cursor = cursor.subtract(const Duration(days: 1));
     }
 
-    final inicioSemana = refDia.subtract(const Duration(days: 6));
-    final naSemana = _filtrarIntervalo(
-      todas,
-      inicioSemana,
-      refDia.add(const Duration(days: 1)),
+    final doMes = todas.where(
+      (a) =>
+          a.dataAtividade.year == refDia.year &&
+          a.dataAtividade.month == refDia.month,
     );
-    final passosSemana = naSemana.fold<int>(0, (s, a) => s + _estimarPassos(a));
-    final corridaSemanaKm = naSemana
+    final corridaMesKm = doMes
         .where((a) => a.modalidade == ModalidadeAtividade.running)
         .fold<double>(0, (s, a) => s + (a.distanciaKm ?? 0));
 
     return [
-      ConquistaAnalytics(
-        id: 'streak_7',
-        titulo: 'Streak 7 Days',
-        descricao: 'Great job! Keep the streak going.',
+      TrofeuAnalytics(
+        id: 'corrida_100km_mes',
+        titulo: 'Corra 100 km',
+        descricao: 'Corra 100 km acumulados no mês atual.',
+        categoria: CategoriaTrofeu.mensal,
         corPrincipal: CoresMalha.verdeNeon,
-        valorEmblema: '7',
-        desbloqueada: sequencia >= 7,
-        progressoTexto: '${math.min(sequencia, 7)} / 7 days completed',
+        valorEmblema: '100km',
+        iconeCentro: Icons.directions_run_rounded,
+        desbloqueado: corridaMesKm >= 100.0,
+        progressoTexto: '${Formatadores.decimal(corridaMesKm)} / 100.0 km',
+        progressoFracao: (corridaMesKm / 100.0).clamp(0.0, 1.0),
       ),
-      ConquistaAnalytics(
-        id: 'burn_10k',
-        titulo: 'Burn 10K Calories',
-        descricao: "You've burned 10,000 calories. Amazing!",
+      TrofeuAnalytics(
+        id: 'sequencia_7',
+        titulo: '7 Dias Seguidos',
+        descricao: 'Mantenha a constância de treinos por 7 dias.',
+        categoria: CategoriaTrofeu.unico,
+        corPrincipal: CoresMalha.verdeEsmeralda,
+        valorEmblema: '7d',
+        desbloqueado: sequencia >= 7,
+        progressoTexto: '${math.min(sequencia, 7)} / 7 dias concluídos',
+        progressoFracao: (sequencia / 7.0).clamp(0.0, 1.0),
+      ),
+      TrofeuAnalytics(
+        id: 'queimar_10k',
+        titulo: 'Queimar 10K Calorias',
+        descricao: 'Acumule 10.000 Kcal queimadas nos seus treinos.',
+        categoria: CategoriaTrofeu.unico,
         corPrincipal: CoresMalha.roxoNeon,
         valorEmblema: '10K',
         iconeCentro: Icons.local_fire_department_rounded,
-        desbloqueada: totalCalorias >= 10000,
+        desbloqueado: totalCalorias >= 10000,
         progressoTexto:
             '${Formatadores.milhar(math.min(totalCalorias, 10000))} / 10,000 Kcal',
-      ),
-      ConquistaAnalytics(
-        id: 'steps_50k',
-        titulo: '50K Weekly Steps',
-        descricao: 'Walk or run 50,000 steps in a single week.',
-        corPrincipal: CoresMalha.verdeEsmeralda,
-        valorEmblema: '50K',
-        iconeCentro: Icons.directions_walk_rounded,
-        desbloqueada: passosSemana >= 50000,
-        progressoTexto: '${Formatadores.milhar(passosSemana)} / 50,000 steps',
-      ),
-      ConquistaAnalytics(
-        id: 'streak_30',
-        titulo: 'Streak 30 Days',
-        descricao: 'Stay active every single day for a full month.',
-        corPrincipal: CoresMalha.verdeNeon,
-        valorEmblema: '30',
-        desbloqueada: sequencia >= 30,
-        progressoTexto: '${math.min(sequencia, 30)} / 30 days completed',
-      ),
-      ConquistaAnalytics(
-        id: 'marathon_club',
-        titulo: 'Half Marathon Club',
-        descricao: 'Reach 21.1 km total running distance in one week.',
-        corPrincipal: CoresMalha.roxoNeon,
-        valorEmblema: '21K',
-        iconeCentro: Icons.directions_run_rounded,
-        desbloqueada: corridaSemanaKm >= 21.1,
-        progressoTexto:
-            '${Formatadores.decimal(corridaSemanaKm, casas: 1)} / 21.1 km',
+        progressoFracao: (totalCalorias / 10000.0).clamp(0.0, 1.0),
       ),
     ];
   }

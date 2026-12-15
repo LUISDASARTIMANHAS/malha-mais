@@ -889,7 +889,7 @@ class FolhaNotificacoes extends StatelessWidget {
     const opcoes = {
       'lembretesTreino': ('Lembretes de treino', Icons.alarm),
       'desafios': ('Desafios e missões', Icons.emoji_events_outlined),
-      'conquistas': ('Conquistas', Icons.military_tech_outlined),
+      'conquistas': ('Troféus', Icons.emoji_events_outlined),
     };
 
     return ListenableBuilder(

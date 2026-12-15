@@ -9,7 +9,7 @@ import 'package:malhamais/telas/localwidget/analytics/analise_modalidades_analyt
 import 'package:malhamais/telas/localwidget/analytics/grafico_visao_geral.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
 import 'package:malhamais/telas/localwidget/analytics/resumo_metricas_analytics.dart';
-import 'package:malhamais/telas/localwidget/analytics/secao_conquistas.dart';
+import 'package:malhamais/telas/localwidget/analytics/secao_trofeus.dart';
 import 'package:malhamais/telas/localwidget/analytics/secao_recordes_pessoais.dart';
 import 'package:malhamais/telas/localwidget/analytics/seletor_periodo_analytics.dart';
 import 'package:malhamais/util/formatadores.dart';
@@ -23,7 +23,7 @@ class DadosAnalytics {
     required this.rotas,
     required this.locaisSemCoordenadas,
     required this.modalidades,
-    required this.conquistas,
+    required this.trofeus,
     required this.recordes,
   });
 
@@ -32,7 +32,7 @@ class DadosAnalytics {
   final List<LocalizacaoRotaAnalytics> rotas;
   final List<String> locaisSemCoordenadas;
   final List<ItemModalidadeAnalytics> modalidades;
-  final List<ConquistaAnalytics> conquistas;
+  final List<TrofeuAnalytics> trofeus;
   final List<RecordePessoalAnalytics> recordes;
 }
 
@@ -225,7 +225,7 @@ class ServicoAnalytics {
     final rotas = _rotasComGps(noPeriodo);
     final locaisSemCoordenadas = _locaisSemGps(noPeriodo);
     final modalidades = _resumoModalidades(noPeriodo);
-    final conquistas = _calcularConquistas(todasAtividades);
+    final trofeus = _calcularTrofeus(todasAtividades, refDia);
     final recordes = _calcularRecordes(todasAtividades);
 
     return DadosAnalytics(
@@ -234,7 +234,7 @@ class ServicoAnalytics {
       rotas: rotas,
       locaisSemCoordenadas: locaisSemCoordenadas,
       modalidades: modalidades,
-      conquistas: conquistas,
+      trofeus: trofeus,
       recordes: recordes,
     );
   }
@@ -474,65 +474,298 @@ class ServicoAnalytics {
     return itens;
   }
 
-  static List<ConquistaAnalytics> _calcularConquistas(
-    List<AtividadeFisica> todas,
+  static String _formatarDataCompleta(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')} ${_mesesPt[d.month - 1]} ${d.year}';
+
+  static double _distanciaCorrida(List<AtividadeFisica> lista) => lista
+      .where((a) => a.modalidade == ModalidadeAtividade.running)
+      .fold<double>(0, (s, a) => s + (a.distanciaKm ?? 0));
+
+  static int _caloriasTotais(List<AtividadeFisica> lista) =>
+      lista.fold<int>(0, (s, a) => s + (a.calorias ?? 0));
+
+  static int _diasUnicos(List<AtividadeFisica> lista) => lista
+      .map((a) => DateTime(
+            a.dataAtividade.year,
+            a.dataAtividade.month,
+            a.dataAtividade.day,
+          ))
+      .toSet()
+      .length;
+
+  static int _minutosTotais(List<AtividadeFisica> lista) =>
+      (lista.fold<int>(0, (s, a) => s + a.duracaoSegundos) / 60.0).round();
+
+  static String? _dataDesbloqueio<T>(
+    List<AtividadeFisica> ordenadas,
+    T inicial,
+    T Function(T acum, AtividadeFisica a) acumular,
+    bool Function(T acum) atingiu,
   ) {
-    final totalTreinos = todas.length;
-    final totalCalorias =
-        todas.fold<int>(0, (s, a) => s + (a.calorias ?? 0));
-    final totalDistCorrida = todas
-        .where((a) => a.modalidade == ModalidadeAtividade.running)
-        .fold<double>(0, (s, a) => s + (a.distanciaKm ?? 0));
-    final diasUnicos = todas
-        .map((a) => DateTime(
+    var atual = inicial;
+    for (final a in ordenadas) {
+      atual = acumular(atual, a);
+      if (atingiu(atual)) {
+        return _formatarDataCompleta(a.dataAtividade);
+      }
+    }
+    return null;
+  }
+
+  static int _contarMesesConquistados(
+    Map<(int, int), List<AtividadeFisica>> porMes,
+    bool Function(List<AtividadeFisica> atividadesMes) atingiu,
+  ) {
+    var total = 0;
+    for (final lista in porMes.values) {
+      if (atingiu(lista)) total++;
+    }
+    return total;
+  }
+
+  static List<TrofeuAnalytics> _calcularTrofeus(
+    List<AtividadeFisica> todas,
+    DateTime refDia,
+  ) {
+    final ordenadas = List<AtividadeFisica>.from(todas)
+      ..sort((a, b) => a.dataAtividade.compareTo(b.dataAtividade));
+
+    final porMes = <(int, int), List<AtividadeFisica>>{};
+    for (final a in ordenadas) {
+      final chave = (a.dataAtividade.year, a.dataAtividade.month);
+      porMes.putIfAbsent(chave, () => []).add(a);
+    }
+
+    final chaveMesAtual = (refDia.year, refDia.month);
+    final doMes = porMes[chaveMesAtual] ?? const <AtividadeFisica>[];
+    final rotuloMes = '${_mesesPt[refDia.month - 1]} ${refDia.year}';
+
+    // Métricas do mês de referência (troféus mensais)
+    final distCorridaMes = _distanciaCorrida(doMes);
+    final caloriasMes = _caloriasTotais(doMes);
+    final diasMes = _diasUnicos(doMes);
+    final minutosMes = _minutosTotais(doMes);
+
+    // Métricas acumuladas de carreira (troféus únicos)
+    final totalTreinos = ordenadas.length;
+    final totalCalorias = _caloriasTotais(ordenadas);
+    final totalDistCorrida = _distanciaCorrida(ordenadas);
+    final diasUnicos = _diasUnicos(ordenadas);
+
+    return [
+      // Troféus Mensais
+      TrofeuAnalytics(
+        id: 'corrida_100km_mes',
+        titulo: 'Corra 100 km',
+        descricao: 'Corra 100 km acumulados em $rotuloMes.',
+        categoria: CategoriaTrofeu.mensal,
+        corPrincipal: CoresMalha.verdeNeon,
+        valorEmblema: '100km',
+        iconeCentro: Icons.directions_run_rounded,
+        desbloqueado: distCorridaMes >= 100.0,
+        progressoTexto: '${Formatadores.decimal(distCorridaMes)} / 100.0 km',
+        progressoFracao: (distCorridaMes / 100.0).clamp(0.0, 1.0),
+        periodoReferencia: rotuloMes,
+        dataDesbloqueio: _dataDesbloqueio<double>(
+          doMes,
+          0.0,
+          (acc, a) => a.modalidade == ModalidadeAtividade.running
+              ? acc + (a.distanciaKm ?? 0)
+              : acc,
+          (acc) => acc >= 100.0,
+        ),
+        vezesConquistado: _contarMesesConquistados(
+          porMes,
+          (lista) => _distanciaCorrida(lista) >= 100.0,
+        ),
+      ),
+      TrofeuAnalytics(
+        id: 'queima_5k_mes',
+        titulo: 'Queimar 5K no Mês',
+        descricao: 'Queime 5.000 Kcal nos treinos de $rotuloMes.',
+        categoria: CategoriaTrofeu.mensal,
+        corPrincipal: CoresMalha.roxoNeon,
+        valorEmblema: '5K',
+        iconeCentro: Icons.local_fire_department_rounded,
+        desbloqueado: caloriasMes >= 5000,
+        progressoTexto: '${Formatadores.milhar(caloriasMes)} / 5,000 Kcal',
+        progressoFracao: (caloriasMes / 5000.0).clamp(0.0, 1.0),
+        periodoReferencia: rotuloMes,
+        dataDesbloqueio: _dataDesbloqueio<int>(
+          doMes,
+          0,
+          (acc, a) => acc + (a.calorias ?? 0),
+          (acc) => acc >= 5000,
+        ),
+        vezesConquistado: _contarMesesConquistados(
+          porMes,
+          (lista) => _caloriasTotais(lista) >= 5000,
+        ),
+      ),
+      TrofeuAnalytics(
+        id: 'dias_12_mes',
+        titulo: '12 Dias no Mês',
+        descricao: 'Treine em 12 dias diferentes durante $rotuloMes.',
+        categoria: CategoriaTrofeu.mensal,
+        corPrincipal: CoresMalha.verdeEsmeralda,
+        valorEmblema: '12d',
+        iconeCentro: Icons.calendar_month_rounded,
+        desbloqueado: diasMes >= 12,
+        progressoTexto: '$diasMes / 12 dias concluídos',
+        progressoFracao: (diasMes / 12.0).clamp(0.0, 1.0),
+        periodoReferencia: rotuloMes,
+        dataDesbloqueio: _dataDesbloqueio<Set<DateTime>>(
+          doMes,
+          <DateTime>{},
+          (acc, a) => {
+            ...acc,
+            DateTime(
               a.dataAtividade.year,
               a.dataAtividade.month,
               a.dataAtividade.day,
-            ))
-        .toSet()
-        .length;
+            ),
+          },
+          (acc) => acc.length >= 12,
+        ),
+        vezesConquistado: _contarMesesConquistados(
+          porMes,
+          (lista) => _diasUnicos(lista) >= 12,
+        ),
+      ),
+      TrofeuAnalytics(
+        id: 'tempo_10h_mes',
+        titulo: '10h Ativas no Mês',
+        descricao: 'Acumule 600 minutos de treino em $rotuloMes.',
+        categoria: CategoriaTrofeu.mensal,
+        corPrincipal: CoresMalha.verdeNeon,
+        valorEmblema: '10h',
+        iconeCentro: Icons.timer_rounded,
+        desbloqueado: minutosMes >= 600,
+        progressoTexto: '${Formatadores.milhar(minutosMes)} / 600 min',
+        progressoFracao: (minutosMes / 600.0).clamp(0.0, 1.0),
+        periodoReferencia: rotuloMes,
+        dataDesbloqueio: _dataDesbloqueio<int>(
+          doMes,
+          0,
+          (acc, a) => acc + a.duracaoSegundos,
+          (acc) => (acc / 60.0).round() >= 600,
+        ),
+        vezesConquistado: _contarMesesConquistados(
+          porMes,
+          (lista) => _minutosTotais(lista) >= 600,
+        ),
+      ),
 
-    return [
-      ConquistaAnalytics(
+      // Troféus Únicos
+      TrofeuAnalytics(
+        id: 'primeiro_treino',
+        titulo: 'Primeiro Treino',
+        descricao: 'Registre sua primeira sessão de treino no Malha+.',
+        categoria: CategoriaTrofeu.unico,
+        corPrincipal: CoresMalha.verdeNeon,
+        valorEmblema: '1º',
+        iconeCentro: Icons.flag_rounded,
+        desbloqueado: totalTreinos >= 1,
+        progressoTexto: '${totalTreinos.clamp(0, 1)} / 1 treino',
+        progressoFracao: (totalTreinos / 1.0).clamp(0.0, 1.0),
+        dataDesbloqueio: totalTreinos >= 1
+            ? _formatarDataCompleta(ordenadas.first.dataAtividade)
+            : null,
+      ),
+      TrofeuAnalytics(
         id: 'dias_7',
         titulo: '7 Dias Ativos',
         descricao: 'Registre atividades em 7 dias diferentes.',
-        corPrincipal: CoresMalha.verdeNeon,
-        valorEmblema: '7',
-        desbloqueada: diasUnicos >= 7,
-        progressoTexto: '${diasUnicos.clamp(0, 7)} / 7 dias concluídos',
-      ),
-      ConquistaAnalytics(
-        id: 'queimar_10k',
-        titulo: 'Queimar 10K Calorias',
-        descricao: 'Acumule 10.000 Kcal queimadas nos seus treinos.',
-        corPrincipal: CoresMalha.roxoNeon,
-        valorEmblema: '10K',
-        iconeCentro: Icons.local_fire_department_rounded,
-        desbloqueada: totalCalorias >= 10000,
-        progressoTexto:
-            '${Formatadores.milhar(totalCalorias.clamp(0, 10000))} / 10.000 Kcal',
-      ),
-      ConquistaAnalytics(
-        id: 'treinos_10',
-        titulo: '10 Treinos Registrados',
-        descricao: 'Complete 10 sessões de treino no Malha+.',
+        categoria: CategoriaTrofeu.unico,
         corPrincipal: CoresMalha.verdeEsmeralda,
-        valorEmblema: '10',
-        iconeCentro: Icons.fitness_center,
-        desbloqueada: totalTreinos >= 10,
-        progressoTexto: '${totalTreinos.clamp(0, 10)} / 10 treinos',
+        valorEmblema: '7d',
+        iconeCentro: Icons.bolt_rounded,
+        desbloqueado: diasUnicos >= 7,
+        progressoTexto: '${diasUnicos.clamp(0, 7)} / 7 dias concluídos',
+        progressoFracao: (diasUnicos / 7.0).clamp(0.0, 1.0),
+        dataDesbloqueio: _dataDesbloqueio<Set<DateTime>>(
+          ordenadas,
+          <DateTime>{},
+          (acc, a) => {
+            ...acc,
+            DateTime(
+              a.dataAtividade.year,
+              a.dataAtividade.month,
+              a.dataAtividade.day,
+            ),
+          },
+          (acc) => acc.length >= 7,
+        ),
       ),
-      ConquistaAnalytics(
+      TrofeuAnalytics(
         id: 'meia_maratona',
         titulo: 'Clube da Meia Maratona',
         descricao: 'Alcance 21,1 km acumulados em corrida.',
+        categoria: CategoriaTrofeu.unico,
         corPrincipal: CoresMalha.roxoNeon,
         valorEmblema: '21K',
         iconeCentro: Icons.directions_run_rounded,
-        desbloqueada: totalDistCorrida >= 21.1,
+        desbloqueado: totalDistCorrida >= 21.1,
         progressoTexto:
             '${Formatadores.decimal(totalDistCorrida.clamp(0, 21.1))} / 21.1 km',
+        progressoFracao: (totalDistCorrida / 21.1).clamp(0.0, 1.0),
+        dataDesbloqueio: _dataDesbloqueio<double>(
+          ordenadas,
+          0.0,
+          (acc, a) => a.modalidade == ModalidadeAtividade.running
+              ? acc + (a.distanciaKm ?? 0)
+              : acc,
+          (acc) => acc >= 21.1,
+        ),
+      ),
+      TrofeuAnalytics(
+        id: 'treinos_10',
+        titulo: '10 Treinos Registrados',
+        descricao: 'Complete 10 sessões de treino no Malha+.',
+        categoria: CategoriaTrofeu.unico,
+        corPrincipal: CoresMalha.verdeEsmeralda,
+        valorEmblema: '10',
+        iconeCentro: Icons.fitness_center,
+        desbloqueado: totalTreinos >= 10,
+        progressoTexto: '${totalTreinos.clamp(0, 10)} / 10 treinos',
+        progressoFracao: (totalTreinos / 10.0).clamp(0.0, 1.0),
+        dataDesbloqueio: totalTreinos >= 10
+            ? _formatarDataCompleta(ordenadas[9].dataAtividade)
+            : null,
+      ),
+      TrofeuAnalytics(
+        id: 'queimar_10k',
+        titulo: 'Queimar 10K Calorias',
+        descricao: 'Acumule 10.000 Kcal queimadas nos seus treinos.',
+        categoria: CategoriaTrofeu.unico,
+        corPrincipal: CoresMalha.roxoNeon,
+        valorEmblema: '10K',
+        iconeCentro: Icons.local_fire_department_rounded,
+        desbloqueado: totalCalorias >= 10000,
+        progressoTexto:
+            '${Formatadores.milhar(totalCalorias.clamp(0, 10000))} / 10,000 Kcal',
+        progressoFracao: (totalCalorias / 10000.0).clamp(0.0, 1.0),
+        dataDesbloqueio: _dataDesbloqueio<int>(
+          ordenadas,
+          0,
+          (acc, a) => acc + (a.calorias ?? 0),
+          (acc) => acc >= 10000,
+        ),
+      ),
+      TrofeuAnalytics(
+        id: 'treinos_50',
+        titulo: '50 Treinos Registrados',
+        descricao: 'Complete 50 sessões de treino no Malha+.',
+        categoria: CategoriaTrofeu.unico,
+        corPrincipal: CoresMalha.verdeNeon,
+        valorEmblema: '50',
+        iconeCentro: Icons.military_tech_rounded,
+        desbloqueado: totalTreinos >= 50,
+        progressoTexto: '${totalTreinos.clamp(0, 50)} / 50 treinos',
+        progressoFracao: (totalTreinos / 50.0).clamp(0.0, 1.0),
+        dataDesbloqueio: totalTreinos >= 50
+            ? _formatarDataCompleta(ordenadas[49].dataAtividade)
+            : null,
       ),
     ];
   }
@@ -557,9 +790,6 @@ class ServicoAnalytics {
       }
     }
 
-    String formatarData(DateTime d) =>
-        '${d.day.toString().padLeft(2, '0')} ${_mesesPt[d.month - 1]} ${d.year}';
-
     return [
       RecordePessoalAnalytics(
         titulo: 'Maior Corrida',
@@ -567,7 +797,7 @@ class ServicoAnalytics {
             ? '${Formatadores.decimal(maiorCorrida!.distanciaKm!)} km'
             : '0.0 km',
         data: maiorCorrida != null
-            ? formatarData(maiorCorrida.dataAtividade)
+            ? _formatarDataCompleta(maiorCorrida.dataAtividade)
             : 'Sem registro',
         corDestaque: CoresMalha.verdeNeon,
       ),
@@ -577,7 +807,7 @@ class ServicoAnalytics {
             ? '${Formatadores.milhar(maisCalorias!.calorias!)} Kcal'
             : '0 Kcal',
         data: maisCalorias != null
-            ? formatarData(maisCalorias.dataAtividade)
+            ? _formatarDataCompleta(maisCalorias.dataAtividade)
             : 'Sem registro',
         corDestaque: CoresMalha.verdeEsmeralda,
       ),
@@ -587,7 +817,7 @@ class ServicoAnalytics {
             ? '${Formatadores.milhar(maiorVolume.volumeTotalKg.round())} kg'
             : '0 kg',
         data: maiorVolume != null && maiorVolume.volumeTotalKg > 0
-            ? formatarData(maiorVolume.dataAtividade)
+            ? _formatarDataCompleta(maiorVolume.dataAtividade)
             : 'Sem registro',
         corDestaque: CoresMalha.roxoNeon,
       ),
