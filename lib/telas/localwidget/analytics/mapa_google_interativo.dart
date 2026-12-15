@@ -63,20 +63,32 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
   );
 
   GoogleMapController? _controlador;
+  bool _descartado = false;
 
   @override
   void didUpdateWidget(covariant MapaGoogleInterativo oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.idSelecionado != widget.idSelecionado ||
         oldWidget.rotas != widget.rotas) {
-      _centralizarCamera(animado: true);
+      _agendarCentralizacao(animado: true);
     }
   }
 
   @override
   void dispose() {
+    _descartado = true;
     _controlador?.dispose();
+    _controlador = null;
     super.dispose();
+  }
+
+  bool _coordenadaValida(double lat, double lng) {
+    return lat.isFinite &&
+        lng.isFinite &&
+        lat >= -90.0 &&
+        lat <= 90.0 &&
+        lng >= -180.0 &&
+        lng <= 180.0;
   }
 
   List<LatLng> _pontosParaEnquadrar() {
@@ -87,7 +99,9 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
     final pontos = <LatLng>[];
     for (final rota in rotasFiltradas) {
       for (final p in rota.pontosCoordenadas) {
-        pontos.add(LatLng(p.latitude, p.longitude));
+        if (_coordenadaValida(p.latitude, p.longitude)) {
+          pontos.add(LatLng(p.latitude, p.longitude));
+        }
       }
     }
     return pontos;
@@ -99,68 +113,92 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
     return CameraPosition(target: pontos.first, zoom: 14.5);
   }
 
+  void _agendarCentralizacao({required bool animado}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Aguarda o MapView nativo do Android concluir o layout antes de usar newLatLngBounds.
+      await Future<void>.delayed(const Duration(milliseconds: 280));
+      if (!mounted || _descartado) return;
+      await _centralizarCamera(animado: animado);
+    });
+  }
+
   Future<void> _centralizarCamera({bool animado = true}) async {
     final controlador = _controlador;
-    if (controlador == null) return;
+    if (controlador == null || !mounted || _descartado) return;
 
     final pontos = _pontosParaEnquadrar();
     if (pontos.isEmpty) return;
 
-    if (pontos.length == 1) {
-      final update = CameraUpdate.newLatLngZoom(pontos.first, 15.2);
+    try {
+      if (pontos.length == 1) {
+        final update = CameraUpdate.newLatLngZoom(pontos.first, 15.2);
+        if (animado) {
+          await controlador.animateCamera(update);
+        } else {
+          await controlador.moveCamera(update);
+        }
+        return;
+      }
+
+      var minLat = pontos.first.latitude;
+      var maxLat = pontos.first.latitude;
+      var minLng = pontos.first.longitude;
+      var maxLng = pontos.first.longitude;
+
+      for (final p in pontos.skip(1)) {
+        if (p.latitude < minLat) minLat = p.latitude;
+        if (p.latitude > maxLat) maxLat = p.latitude;
+        if (p.longitude < minLng) minLng = p.longitude;
+        if (p.longitude > maxLng) maxLng = p.longitude;
+      }
+
+      // Se todos os pontos forem praticamente idênticos, evita erro de bounds zero.
+      if ((maxLat - minLat).abs() < 0.0002 &&
+          (maxLng - minLng).abs() < 0.0002) {
+        final update = CameraUpdate.newLatLngZoom(pontos.first, 15.2);
+        if (animado) {
+          await controlador.animateCamera(update);
+        } else {
+          await controlador.moveCamera(update);
+        }
+        return;
+      }
+
+      final bounds = LatLngBounds(
+        southwest: LatLng(minLat, minLng),
+        northeast: LatLng(maxLat, maxLng),
+      );
+      final update = CameraUpdate.newLatLngBounds(bounds, 36);
       if (animado) {
         await controlador.animateCamera(update);
       } else {
         await controlador.moveCamera(update);
       }
-      return;
-    }
-
-    var minLat = pontos.first.latitude;
-    var maxLat = pontos.first.latitude;
-    var minLng = pontos.first.longitude;
-    var maxLng = pontos.first.longitude;
-
-    for (final p in pontos.skip(1)) {
-      if (p.latitude < minLat) minLat = p.latitude;
-      if (p.latitude > maxLat) maxLat = p.latitude;
-      if (p.longitude < minLng) minLng = p.longitude;
-      if (p.longitude > maxLng) maxLng = p.longitude;
-    }
-
-    // Se todos os pontos forem praticamente idênticos, evita erro de bounds zero.
-    if ((maxLat - minLat).abs() < 0.0002 && (maxLng - minLng).abs() < 0.0002) {
-      final update = CameraUpdate.newLatLngZoom(pontos.first, 15.2);
-      if (animado) {
-        await controlador.animateCamera(update);
-      } else {
-        await controlador.moveCamera(update);
-      }
-      return;
-    }
-
-    final bounds = LatLngBounds(
-      southwest: LatLng(minLat, minLng),
-      northeast: LatLng(maxLat, maxLng),
-    );
-    final update = CameraUpdate.newLatLngBounds(bounds, 52);
-    if (animado) {
-      await controlador.animateCamera(update);
-    } else {
-      await controlador.moveCamera(update);
+    } catch (_) {
+      // Fallback seguro caso o MapView ainda esteja sendo inicializado no dispositivo.
+      if (!mounted || _descartado) return;
+      try {
+        await controlador.moveCamera(
+          CameraUpdate.newLatLngZoom(pontos.first, 14.5),
+        );
+      } catch (_) {}
     }
   }
 
   double _hueParaCor(Color cor) {
     final hsl = HSLColor.fromColor(cor);
-    return hsl.hue;
+    final hue = hsl.hue.isFinite ? (hsl.hue % 360.0) : 0.0;
+    return hue.clamp(0.0, 359.9);
   }
 
   Set<Marker> _construirMarcadores() {
     final marcadores = <Marker>{};
     for (final rota in widget.rotas) {
-      if (rota.pontosCoordenadas.isEmpty) continue;
-      final inicio = rota.pontosCoordenadas.first;
+      final pontosValidos = rota.pontosCoordenadas
+          .where((p) => _coordenadaValida(p.latitude, p.longitude))
+          .toList();
+      if (pontosValidos.isEmpty) continue;
+      final inicio = pontosValidos.first;
       final selecionado = widget.idSelecionado == rota.id;
       final esmaecido =
           widget.idSelecionado != null && widget.idSelecionado != rota.id;
@@ -192,7 +230,11 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
   Set<Polyline> _construirPolilinhas() {
     final linhas = <Polyline>{};
     for (final rota in widget.rotas) {
-      if (rota.pontosCoordenadas.length < 2) continue;
+      final pontosValidos = rota.pontosCoordenadas
+          .where((p) => _coordenadaValida(p.latitude, p.longitude))
+          .map((p) => LatLng(p.latitude, p.longitude))
+          .toList();
+      if (pontosValidos.length < 2) continue;
       final ativa =
           widget.idSelecionado == null || widget.idSelecionado == rota.id;
       final selecionada = widget.idSelecionado == rota.id;
@@ -200,9 +242,7 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
       linhas.add(
         Polyline(
           polylineId: PolylineId('rota_${rota.id}'),
-          points: rota.pontosCoordenadas
-              .map((p) => LatLng(p.latitude, p.longitude))
-              .toList(),
+          points: pontosValidos,
           color: rota.cor.withValues(alpha: ativa ? 0.95 : 0.28),
           width: selecionada ? 6 : (ativa ? 4 : 3),
           jointType: JointType.round,
@@ -242,7 +282,7 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
           tiltGesturesEnabled: true,
           onMapCreated: (controller) {
             _controlador = controller;
-            _centralizarCamera(animado: false);
+            _agendarCentralizacao(animado: false);
           },
         ),
         Positioned(

@@ -225,13 +225,25 @@ class PontoRota {
         if (longitude != null) 'longitude': longitude,
       };
 
+  static double? _paraDouble(dynamic valor) {
+    if (valor is num) {
+      final d = valor.toDouble();
+      return d.isFinite ? d : null;
+    }
+    if (valor is String) {
+      final d = double.tryParse(valor.trim().replaceAll(',', '.'));
+      return d != null && d.isFinite ? d : null;
+    }
+    return null;
+  }
+
   factory PontoRota.fromMap(Map<String, dynamic> map) {
     return PontoRota(
       cidade: (map['cidade'] as String?)?.trim(),
       bairro: (map['bairro'] as String?)?.trim(),
       rua: (map['rua'] as String?)?.trim(),
-      latitude: (map['latitude'] as num?)?.toDouble(),
-      longitude: (map['longitude'] as num?)?.toDouble(),
+      latitude: _paraDouble(map['latitude']),
+      longitude: _paraDouble(map['longitude']),
     );
   }
 }
@@ -311,8 +323,8 @@ class LocalizacaoAtividade {
 
     return LocalizacaoAtividade(
       nomeLocal: (map['nomeLocal'] as String?)?.trim(),
-      latitude: (map['latitude'] as num?)?.toDouble(),
-      longitude: (map['longitude'] as num?)?.toDouble(),
+      latitude: PontoRota._paraDouble(map['latitude']),
+      longitude: PontoRota._paraDouble(map['longitude']),
       cidade: (map['cidade'] as String?)?.trim(),
       bairro: (map['bairro'] as String?)?.trim(),
       rua: (map['rua'] as String?)?.trim(),
