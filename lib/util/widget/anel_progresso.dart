@@ -33,6 +33,7 @@ class AnelProgresso extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
 
     return Semantics(
       label: '$legenda: $valor $meta',
@@ -58,7 +59,7 @@ class AnelProgresso extends StatelessWidget {
                           child: Text(
                             valor,
                             style: tema.titleLarge?.copyWith(
-                              color: Colors.white,
+                              color: cores.textoPrimario,
                               fontWeight: FontWeight.w800,
                               height: 1.1,
                             ),
@@ -69,7 +70,7 @@ class AnelProgresso extends StatelessWidget {
                           child: Text(
                             meta,
                             style: tema.labelSmall?.copyWith(
-                              color: CoresMalha.textoSecundario,
+                              color: cores.textoSecundarioApp,
                             ),
                           ),
                         ),
@@ -84,7 +85,7 @@ class AnelProgresso extends StatelessWidget {
           Text(
             legenda,
             style: tema.bodySmall?.copyWith(
-              color: Colors.white70,
+              color: cores.textoSecundarioApp,
               fontWeight: FontWeight.w600,
             ),
           ),

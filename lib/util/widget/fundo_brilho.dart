@@ -11,19 +11,29 @@ class FundoBrilho extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return ColoredBox(
-      color: CoresMalha.fundo,
+      color: cores.fundoApp,
       child: Stack(
         children: [
-          const Positioned(
+          Positioned(
             top: -90,
             left: -70,
-            child: _Mancha(cor: CoresMalha.roxoNeon, tamanho: 280),
+            child: _Mancha(
+              cor: cores.roxo,
+              tamanho: 280,
+              opacidade: cores.intensidadeBrilho,
+            ),
           ),
-          const Positioned(
+          Positioned(
             top: -70,
             right: -90,
-            child: _Mancha(cor: CoresMalha.verdeNeon, tamanho: 260),
+            child: _Mancha(
+              cor: cores.neon,
+              tamanho: 260,
+              opacidade: cores.intensidadeBrilho,
+            ),
           ),
           Positioned.fill(child: child),
         ],
@@ -33,10 +43,15 @@ class FundoBrilho extends StatelessWidget {
 }
 
 class _Mancha extends StatelessWidget {
-  const _Mancha({required this.cor, required this.tamanho});
+  const _Mancha({
+    required this.cor,
+    required this.tamanho,
+    required this.opacidade,
+  });
 
   final Color cor;
   final double tamanho;
+  final double opacidade;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +62,7 @@ class _Mancha extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
-            colors: [cor.withValues(alpha: 0.26), cor.withValues(alpha: 0)],
+            colors: [cor.withValues(alpha: opacidade), cor.withValues(alpha: 0)],
           ),
         ),
       ),

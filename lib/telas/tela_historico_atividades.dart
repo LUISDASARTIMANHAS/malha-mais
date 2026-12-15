@@ -529,42 +529,48 @@ class _CardHistorico extends StatelessWidget {
                 const SizedBox(height: 10),
                 const Divider(color: CoresMalha.borda, height: 1),
                 const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    if (aoEditar != null)
-                      TextButton.icon(
-                        onPressed: aoEditar,
-                        icon: const Icon(
-                          Icons.edit_outlined,
-                          size: 16,
-                          color: CoresMalha.verdeNeon,
-                        ),
-                        label: const Text(
-                          'Editar',
-                          style: TextStyle(
-                            color: CoresMalha.verdeNeon,
-                            fontSize: 12.5,
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (aoEditar != null)
+                          TextButton.icon(
+                            onPressed: aoEditar,
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              size: 16,
+                              color: CoresMalha.verdeNeon,
+                            ),
+                            label: const Text(
+                              'Editar',
+                              style: TextStyle(
+                                color: CoresMalha.verdeNeon,
+                                fontSize: 12.5,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    if (aoExcluir != null)
-                      TextButton.icon(
-                        onPressed: aoExcluir,
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          size: 16,
-                          color: CoresMalha.vermelhoCoracao,
-                        ),
-                        label: const Text(
-                          'Excluir',
-                          style: TextStyle(
-                            color: CoresMalha.vermelhoCoracao,
-                            fontSize: 12.5,
+                        if (aoExcluir != null)
+                          TextButton.icon(
+                            onPressed: aoExcluir,
+                            icon: const Icon(
+                              Icons.delete_outline,
+                              size: 16,
+                              color: CoresMalha.vermelhoCoracao,
+                            ),
+                            label: const Text(
+                              'Excluir',
+                              style: TextStyle(
+                                color: CoresMalha.vermelhoCoracao,
+                                fontSize: 12.5,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ],

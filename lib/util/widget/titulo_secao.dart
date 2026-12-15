@@ -13,6 +13,7 @@ class TituloSecao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
 
     return Row(
       children: [
@@ -20,7 +21,7 @@ class TituloSecao extends StatelessWidget {
           child: Text(
             titulo,
             style: tema.titleMedium?.copyWith(
-              color: Colors.white,
+              color: cores.textoPrimario,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -28,7 +29,7 @@ class TituloSecao extends StatelessWidget {
         if (complemento != null)
           Text(
             complemento!,
-            style: tema.bodySmall?.copyWith(color: CoresMalha.textoSecundario),
+            style: tema.bodySmall?.copyWith(color: cores.textoSecundarioApp),
           ),
       ],
     );

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/servicos/servico_geocodificacao.dart';
 import 'package:malhamais/telas/localwidget/analytics/analise_modalidades_analytics.dart';
 import 'package:malhamais/telas/localwidget/analytics/grafico_visao_geral.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
@@ -41,11 +42,14 @@ class ServicoAnalytics {
   ServicoAnalytics({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
+    ServicoGeocodificacao? geocodificacao,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+        _auth = auth ?? FirebaseAuth.instance,
+        _geocodificacao = geocodificacao ?? ServicoGeocodificacao();
 
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
+  final ServicoGeocodificacao _geocodificacao;
 
   static const List<String> _diasSemanaPt = [
     'Seg',
@@ -104,9 +108,13 @@ class ServicoAnalytics {
     final atividadesSnap = await atividadesFuture;
     final resumoSnap = await resumoFuture;
 
-    final todasAtividades = atividadesSnap.docs
+    final todasAtividadesBrutas = atividadesSnap.docs
         .map((doc) => AtividadeFisica.fromMap(doc.id, doc.data()))
         .toList();
+    final todasAtividades = await resolverCoordenadasDasAtividades(
+      todasAtividadesBrutas,
+      geocodificacao: _geocodificacao,
+    );
     final resumoData = resumoSnap.data() ?? const <String, dynamic>{};
     final passosResumo = (resumoData['passos'] as num?)?.toInt() ?? 0;
 
@@ -115,6 +123,45 @@ class ServicoAnalytics {
       periodo: periodo,
       dataReferencia: dataReferencia,
       passosResumo: passosResumo,
+    );
+  }
+
+  /// Resolve via API de geocodificação as coordenadas dos registros que possuem
+  /// endereço (`cidade`, `bairro`, `rua`) em `localizacao` ou em `pontos`.
+  static Future<List<AtividadeFisica>> resolverCoordenadasDasAtividades(
+    List<AtividadeFisica> atividades, {
+    ServicoGeocodificacao? geocodificacao,
+  }) async {
+    final geo = geocodificacao ?? ServicoGeocodificacao();
+    return Future.wait(
+      atividades.map((atividade) async {
+        final loc = atividade.localizacao;
+        if (loc == null) return atividade;
+
+        final pontosOriginais = loc.todosPontos;
+        final precisaResolver = pontosOriginais.any(
+          (p) => !p.temCoordenadas && p.temEndereco,
+        );
+        if (!precisaResolver) return atividade;
+
+        final pontosResolvidos = await geo.resolverPontos(pontosOriginais);
+        final primeiroComGps = pontosResolvidos.cast<PontoRota?>().firstWhere(
+              (p) => p != null && p.temCoordenadas,
+              orElse: () => null,
+            );
+
+        return atividade.copyWith(
+          localizacao: LocalizacaoAtividade(
+            nomeLocal: loc.nomeLocal,
+            latitude: loc.latitude ?? primeiroComGps?.latitude,
+            longitude: loc.longitude ?? primeiroComGps?.longitude,
+            cidade: loc.cidade,
+            bairro: loc.bairro,
+            rua: loc.rua,
+            pontos: pontosResolvidos,
+          ),
+        );
+      }),
     );
   }
 
@@ -298,38 +345,67 @@ class ServicoAnalytics {
   static List<LocalizacaoRotaAnalytics> _rotasComGps(
     List<AtividadeFisica> atividades,
   ) {
-    final comGps = atividades
-        .where((a) => a.localizacao != null && a.localizacao!.temCoordenadas)
-        .toList();
+    final comGps = <({AtividadeFisica atividade, List<PontoRota> pontos})>[];
+    final lats = <double>[];
+    final lons = <double>[];
+
+    for (final a in atividades) {
+      final loc = a.localizacao;
+      if (loc == null) continue;
+      final pontos = loc.todosPontos.where((p) => p.temCoordenadas).toList();
+      if (pontos.isEmpty) continue;
+      comGps.add((atividade: a, pontos: pontos));
+      for (final p in pontos) {
+        lats.add(p.latitude!);
+        lons.add(p.longitude!);
+      }
+    }
     if (comGps.isEmpty) return const [];
 
-    final lats = comGps.map((a) => a.localizacao!.latitude!).toList();
-    final lons = comGps.map((a) => a.localizacao!.longitude!).toList();
     final minLat = lats.reduce((a, b) => a < b ? a : b);
     final maxLat = lats.reduce((a, b) => a > b ? a : b);
     final minLon = lons.reduce((a, b) => a < b ? a : b);
     final maxLon = lons.reduce((a, b) => a > b ? a : b);
 
-    final rotas = <LocalizacaoRotaAnalytics>[];
-    for (var i = 0; i < comGps.length; i++) {
-      final a = comGps[i];
-      final loc = a.localizacao!;
+    Offset normalizar(PontoRota p) {
       final nx = (maxLon - minLon).abs() < 0.0001
           ? 0.5
-          : 0.15 + 0.7 * ((loc.longitude! - minLon) / (maxLon - minLon));
+          : 0.15 + 0.7 * ((p.longitude! - minLon) / (maxLon - minLon));
       final ny = (maxLat - minLat).abs() < 0.0001
           ? 0.5
-          : 0.85 - 0.7 * ((loc.latitude! - minLat) / (maxLat - minLat));
+          : 0.85 - 0.7 * ((p.latitude! - minLat) / (maxLat - minLat));
+      return Offset(nx.clamp(0.1, 0.9), ny.clamp(0.1, 0.9));
+    }
+
+    final rotas = <LocalizacaoRotaAnalytics>[];
+    for (final item in comGps) {
+      final a = item.atividade;
+      final loc = a.localizacao!;
+      final pontosGps = item.pontos;
+      final primeiro = pontosGps.first;
 
       final data = a.dataAtividade;
       final dataTexto = '${_mesesPt[data.month - 1]} ${data.day}';
 
+      final primeiroEndereco = loc.todosPontos
+          .map((p) => p.enderecoFormatado)
+          .firstWhere((e) => e.isNotEmpty, orElse: () => '');
+      final nomeRota = loc.nomeLocal ??
+          (primeiroEndereco.isNotEmpty
+              ? primeiroEndereco
+              : a.modalidade.rotulo);
+
+      final textoCoordBase =
+          '${primeiro.latitude!.toStringAsFixed(4)}, ${primeiro.longitude!.toStringAsFixed(4)}';
+      final textoCoordenadas = pontosGps.length > 1
+          ? '$textoCoordBase (${pontosGps.length} pts)'
+          : textoCoordBase;
+
       rotas.add(
         LocalizacaoRotaAnalytics(
           id: a.id,
-          nome: loc.nomeLocal ?? a.modalidade.rotulo,
-          coordenadas:
-              '${loc.latitude!.toStringAsFixed(4)}, ${loc.longitude!.toStringAsFixed(4)}',
+          nome: nomeRota,
+          coordenadas: textoCoordenadas,
           distanciaKm: a.distanciaKm ?? 0.0,
           duracaoTexto: a.duracaoFormatada,
           ritmoTexto: a.ritmoFormatado ??
@@ -339,9 +415,7 @@ class ServicoAnalytics {
           caloriasKcal: a.calorias ?? 0,
           dataTexto: dataTexto,
           cor: a.modalidade.corDestaque,
-          pontosNormalizados: [
-            Offset(nx.clamp(0.1, 0.9), ny.clamp(0.1, 0.9)),
-          ],
+          pontosNormalizados: pontosGps.map(normalizar).toList(),
         ),
       );
     }
@@ -352,8 +426,9 @@ class ServicoAnalytics {
     final nomes = <String>{};
     for (final a in atividades) {
       final loc = a.localizacao;
-      if (loc != null &&
-          !loc.temCoordenadas &&
+      if (loc == null) continue;
+      final temAlgumGps = loc.todosPontos.any((p) => p.temCoordenadas);
+      if (!temAlgumGps &&
           loc.nomeLocal != null &&
           loc.nomeLocal!.trim().isNotEmpty) {
         nomes.add(loc.nomeLocal!.trim());

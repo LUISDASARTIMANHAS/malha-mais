@@ -27,9 +27,10 @@ class MenuLateralMalha extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
 
     return Drawer(
-      backgroundColor: CoresMalha.cartao,
+      backgroundColor: cores.cartaoApp,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,7 +47,7 @@ class MenuLateralMalha extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tema.titleMedium?.copyWith(
-                        color: Colors.white,
+                        color: cores.textoPrimario,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -57,8 +58,11 @@ class MenuLateralMalha extends StatelessWidget {
             const Divider(height: 1),
             for (final item in itens)
               ListTile(
-                leading: Icon(item.icone, color: CoresMalha.verdeNeon),
-                title: Text(item.rotulo),
+                leading: Icon(item.icone, color: cores.neon),
+                title: Text(
+                  item.rotulo,
+                  style: TextStyle(color: cores.textoPrimario),
+                ),
                 onTap: item.aoTocar,
               ),
           ],

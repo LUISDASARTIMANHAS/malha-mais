@@ -21,8 +21,10 @@ class SecaoProgressoDiario extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return CartaoMalha(
-      corBrilho: CoresMalha.roxoNeon,
+      corBrilho: cores.roxo,
       child: Column(
         children: [
           TituloSecao(
@@ -36,7 +38,7 @@ class SecaoProgressoDiario extends StatelessWidget {
               Expanded(
                 child: AnelProgresso(
                   progresso: resumo.progressoCalorias,
-                  cor: CoresMalha.verdeNeon,
+                  cor: cores.neon,
                   icone: Icons.local_fire_department,
                   valor: Formatadores.milhar(resumo.calorias),
                   meta: '/ ${Formatadores.milhar(resumo.caloriasMeta)} Kcal',
@@ -47,7 +49,7 @@ class SecaoProgressoDiario extends StatelessWidget {
               Expanded(
                 child: AnelProgresso(
                   progresso: resumo.progressoPassos,
-                  cor: CoresMalha.verdeEsmeralda,
+                  cor: cores.esmeralda,
                   icone: Icons.directions_walk,
                   valor: Formatadores.milhar(resumo.passos),
                   meta: '/ ${Formatadores.milhar(resumo.passosMeta)}',
@@ -58,7 +60,7 @@ class SecaoProgressoDiario extends StatelessWidget {
               Expanded(
                 child: AnelProgresso(
                   progresso: resumo.progressoTempoAtivo,
-                  cor: CoresMalha.roxoNeon,
+                  cor: cores.roxo,
                   icone: Icons.timer_outlined,
                   valor: '${resumo.minutosAtivos}',
                   meta: 'min / ${resumo.minutosAtivosMeta}',

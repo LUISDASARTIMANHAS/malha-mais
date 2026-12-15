@@ -8,6 +8,7 @@ import 'package:malhamais/telas/localwidget/perfil/cabecalho_perfil.dart';
 import 'package:malhamais/telas/localwidget/perfil/cartao_dados_pessoais.dart';
 import 'package:malhamais/telas/localwidget/perfil/folhas_perfil.dart';
 import 'package:malhamais/telas/localwidget/perfil/lista_configuracoes.dart';
+import 'package:malhamais/telas/localwidget/perfil/secao_localizacoes_predefinidas.dart';
 import 'package:malhamais/telas/localwidget/perfil/secao_metas.dart';
 import 'package:malhamais/telas/localwidget/perfil/secao_preferencias.dart';
 import 'package:malhamais/util/widget/dialogo_confirmacao.dart';
@@ -54,6 +55,41 @@ class _TelaPerfilState extends State<TelaPerfil> {
     if (!r.sucesso) {
       mensageiro.showSnackBar(SnackBar(content: Text(r.mensagemErro!)));
     }
+  }
+
+  Future<void> _adicionarLocalizacao() async {
+    final perfil = _controle.perfil;
+    if (perfil == null || perfil.localizacoesPredefinidas.length >= 30) return;
+    final local = await FolhaLocalizacaoPredefinida.abrir(context);
+    if (local == null || !mounted) return;
+    final locaisAtuais = _controle.perfil?.localizacoesPredefinidas;
+    if (locaisAtuais == null) return;
+    await _salvarLocalizacoes([...locaisAtuais, local]);
+  }
+
+  Future<void> _removerLocalizacao(LocalizacaoPredefinida local) async {
+    final confirmou = await confirmarAcao(
+      context,
+      titulo: 'Remover localização?',
+      mensagem: '“${local.rotulo}” será removida dos locais salvos.',
+      textoConfirmar: 'Remover',
+    );
+    if (!confirmou || !mounted) return;
+    final locais = _controle.perfil?.localizacoesPredefinidas ?? const [];
+    await _salvarLocalizacoes(
+      locais.where((item) => item.id != local.id).toList(),
+    );
+  }
+
+  Future<void> _salvarLocalizacoes(
+    List<LocalizacaoPredefinida> locais,
+  ) async {
+    final mensageiro = ScaffoldMessenger.of(context);
+    final resultado = await _controle.salvarLocalizacoesPredefinidas(locais);
+    if (!mounted || resultado.sucesso) return;
+    mensageiro.showSnackBar(
+      SnackBar(content: Text(resultado.mensagemErro!)),
+    );
   }
 
   void _dialogo(String titulo, String texto) {
@@ -130,6 +166,12 @@ class _TelaPerfilState extends State<TelaPerfil> {
             CartaoDadosPessoais(
               perfil: perfil,
               aoEditar: () => FolhaEditarDados.abrir(context, _controle),
+            ),
+            espaco,
+            SecaoLocalizacoesPredefinidas(
+              localizacoes: perfil.localizacoesPredefinidas,
+              aoAdicionar: _adicionarLocalizacao,
+              aoRemover: _removerLocalizacao,
             ),
             espaco,
             SecaoMetas(

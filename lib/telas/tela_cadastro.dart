@@ -277,7 +277,9 @@ class _ItemRequisito extends StatelessWidget {
             color: atendido ? cores.primary : cores.outline,
           ),
           const SizedBox(width: 8),
-          Text(texto, style: Theme.of(context).textTheme.bodySmall),
+          Expanded(
+            child: Text(texto, style: Theme.of(context).textTheme.bodySmall),
+          ),
         ],
       ),
     );

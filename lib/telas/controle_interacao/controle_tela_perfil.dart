@@ -3,7 +3,9 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:malhamais/dominio/estado_brasileiro.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:malhamais/dominio/perfil_usuario.dart';
 import 'package:malhamais/servicos/servico_perfil.dart';
@@ -29,21 +31,34 @@ class ControleTelaPerfil extends ChangeNotifier {
 
   PerfilUsuario? _perfil;
   ProgressoAtual _progresso = ProgressoAtual.vazio;
+  String? _fotoLocal;
   String? _erro;
   bool _ocupado = false;
   bool _descartado = false;
 
-  PerfilUsuario? get perfil => _perfil;
+  PerfilUsuario? get perfil {
+    final p = _perfil;
+    if (p == null) return null;
+    if (p.fotoUrl != null || _fotoLocal == null) return p;
+    return p.copyWith(fotoUrl: _fotoLocal);
+  }
+
   ProgressoAtual get progresso => _progresso;
   String? get erro => _erro;
   bool get ocupado => _ocupado;
 
   void _assinar() {
+    unawaited(_carregarFotoLocal());
     _subPerfil = _servico
         .observarPerfil(_usuario)
         .listen(
           (perfil) {
             _perfil = perfil;
+            if (perfil.fotoUrl != null) {
+              unawaited(
+                _servico.sincronizarFotoLocal(_usuario.uid, perfil.fotoUrl),
+              );
+            }
             _erro = null;
             _notificar();
           },
@@ -86,17 +101,21 @@ class ControleTelaPerfil extends ChangeNotifier {
     }
   }
 
-  /// Salva dados físicos (campos nulos são ignorados).
+  /// Salva dados físicos e residência; cidade/estado vazios são removidos.
   ///
   /// @param alturaCm altura em cm (já convertida).
   /// @param pesoKg peso em kg (já convertido).
   /// @param pesoMetaKg meta de peso em kg (já convertida).
+  /// @param cidade cidade de residência.
+  /// @param estado estado de residência.
   Future<ResultadoOperacao> salvarDadosPessoais({
     DateTime? dataNascimento,
     Genero? genero,
     double? alturaCm,
     double? pesoKg,
     double? pesoMetaKg,
+    String? cidade,
+    EstadoBrasileiro? estado,
   }) {
     return _executar(
       () => _servico.salvarCampos(_usuario.uid, {
@@ -106,6 +125,40 @@ class ControleTelaPerfil extends ChangeNotifier {
         if (alturaCm != null) 'alturaCm': alturaCm,
         if (pesoKg != null) 'pesoKg': pesoKg,
         if (pesoMetaKg != null) 'pesoMetaKg': pesoMetaKg,
+        'cidade': cidade == null || cidade.trim().isEmpty
+            ? FieldValue.delete()
+            : cidade.trim(),
+        'estado': estado?.sigla ?? FieldValue.delete(),
+      }),
+    );
+  }
+
+  Future<ResultadoOperacao> salvarLocalizacoesPredefinidas(
+    List<LocalizacaoPredefinida> locais,
+  ) {
+    if (locais.length > 30) {
+      return Future.value(
+        const ResultadoOperacao.erro(
+          'Você pode salvar até 30 localizações predefinidas.',
+        ),
+      );
+    }
+    if (locais.any(
+      (local) =>
+          local.rotulo.trim().isEmpty ||
+          local.rotulo.trim().length > 60 ||
+          local.cidade.trim().isEmpty ||
+          local.cidade.trim().length > 120 ||
+          local.bairro.trim().length > 120 ||
+          local.rua.trim().length > 180,
+    )) {
+      return Future.value(
+        const ResultadoOperacao.erro('Confira os dados da localização.'),
+      );
+    }
+    return _executar(
+      () => _servico.salvarCampos(_usuario.uid, {
+        'localizacoesPredefinidas': locais.map((local) => local.toMap()).toList(),
       }),
     );
   }
@@ -152,7 +205,15 @@ class ControleTelaPerfil extends ChangeNotifier {
     return _executar(() => _servico.enviarRedefinicaoSenha(email));
   }
 
-  /// Abre a galeria e envia a foto escolhida.
+  Future<void> _carregarFotoLocal() async {
+    final local = await _servico.carregarFotoLocal(_usuario.uid);
+    if (local != null && _fotoLocal != local) {
+      _fotoLocal = local;
+      _notificar();
+    }
+  }
+
+  /// Abre a galeria e salva a foto localmente com sincronização no perfil.
   Future<ResultadoOperacao> escolherFoto() async {
     try {
       final arquivo = await _seletor.pickImage(
@@ -163,14 +224,27 @@ class ControleTelaPerfil extends ChangeNotifier {
       );
       if (arquivo == null) return const ResultadoOperacao.sucesso();
       final bytes = await arquivo.readAsBytes();
-      return _executar(() => _servico.enviarFoto(_usuario, bytes));
+      final resultado = await _executar(
+        () => _servico.enviarFoto(_usuario, bytes),
+      );
+      if (resultado.sucesso) {
+        await _carregarFotoLocal();
+      }
+      return resultado;
     } catch (_) {
       return const ResultadoOperacao.erro('Não foi possível abrir a galeria.');
     }
   }
 
-  Future<ResultadoOperacao> removerFoto() =>
-      _executar(() => _servico.removerFoto(_usuario));
+  Future<ResultadoOperacao> removerFoto() async {
+    final resultado = await _executar(() => _servico.removerFoto(_usuario));
+    _fotoLocal = null;
+    if (_perfil?.fotoUrl != null) {
+      _perfil = _perfil!.copyWith(limparFoto: true);
+    }
+    _notificar();
+    return resultado;
+  }
 
   void _notificar() {
     if (!_descartado) notifyListeners();

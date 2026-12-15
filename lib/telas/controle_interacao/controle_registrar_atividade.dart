@@ -41,11 +41,10 @@ class ControleRegistrarAtividade extends ChangeNotifier {
   final caloriasController = TextEditingController();
   final observacoesController = TextEditingController();
   final localNomeController = TextEditingController();
-  final latitudeController = TextEditingController();
-  final longitudeController = TextEditingController();
 
   final List<ExercicioMusculacao> _exerciciosMusculacao = [];
   final List<ExercicioDinamico> _exerciciosDinamicos = [];
+  final List<PontoRota> _pontosRota = [];
 
   List<TextEditingController> get _controladoresTempoReal => [
         distanciaController,
@@ -55,8 +54,6 @@ class ControleRegistrarAtividade extends ChangeNotifier {
         bpmMaximoController,
         caloriasController,
         localNomeController,
-        latitudeController,
-        longitudeController,
       ];
 
   ModalidadeAtividade get modalidade => _modalidade;
@@ -70,6 +67,19 @@ class ControleRegistrarAtividade extends ChangeNotifier {
       List.unmodifiable(_exerciciosMusculacao);
   List<ExercicioDinamico> get exerciciosDinamicos =>
       List.unmodifiable(_exerciciosDinamicos);
+  List<PontoRota> get pontosRota => List.unmodifiable(_pontosRota);
+
+  void adicionarPontoRota(PontoRota ponto) {
+    if (!ponto.temEndereco && !ponto.temCoordenadas) return;
+    _pontosRota.add(ponto);
+    _notificar();
+  }
+
+  void removerPontoRota(int indice) {
+    if (indice < 0 || indice >= _pontosRota.length) return;
+    _pontosRota.removeAt(indice);
+    _notificar();
+  }
 
   void _preencherParaEdicao(AtividadeFisica a) {
     _modalidade = a.modalidade;
@@ -89,11 +99,21 @@ class ControleRegistrarAtividade extends ChangeNotifier {
     if (a.localizacao?.nomeLocal != null) {
       localNomeController.text = a.localizacao!.nomeLocal!;
     }
-    if (a.localizacao?.latitude != null) {
-      latitudeController.text = a.localizacao!.latitude!.toString();
-    }
-    if (a.localizacao?.longitude != null) {
-      longitudeController.text = a.localizacao!.longitude!.toString();
+    _pontosRota.clear();
+    if (a.localizacao != null) {
+      if (a.localizacao!.pontos.isNotEmpty) {
+        _pontosRota.addAll(a.localizacao!.pontos);
+      } else if (a.localizacao!.temEndereco) {
+        _pontosRota.add(
+          PontoRota(
+            cidade: a.localizacao!.cidade,
+            bairro: a.localizacao!.bairro,
+            rua: a.localizacao!.rua,
+            latitude: a.localizacao!.latitude,
+            longitude: a.localizacao!.longitude,
+          ),
+        );
+      }
     }
     _exerciciosMusculacao
       ..clear()
@@ -222,25 +242,18 @@ class ControleRegistrarAtividade extends ChangeNotifier {
     return t.isEmpty ? null : int.tryParse(t);
   }
 
-  double? get latitude {
-    final t = latitudeController.text.trim().replaceAll(',', '.');
-    return t.isEmpty ? null : double.tryParse(t);
-  }
-
-  double? get longitude {
-    final t = longitudeController.text.trim().replaceAll(',', '.');
-    return t.isEmpty ? null : double.tryParse(t);
-  }
-
   LocalizacaoAtividade? get localizacao {
     final nome = localNomeController.text.trim();
-    final lat = latitude;
-    final lon = longitude;
-    if (nome.isEmpty && lat == null && lon == null) return null;
+    if (nome.isEmpty && _pontosRota.isEmpty) {
+      return null;
+    }
+    final primeiroPonto = _pontosRota.isNotEmpty ? _pontosRota.first : null;
     return LocalizacaoAtividade(
       nomeLocal: nome.isEmpty ? null : nome,
-      latitude: lat,
-      longitude: lon,
+      cidade: primeiroPonto?.cidade,
+      bairro: primeiroPonto?.bairro,
+      rua: primeiroPonto?.rua,
+      pontos: List.of(_pontosRota),
     );
   }
 
@@ -336,22 +349,6 @@ class ControleRegistrarAtividade extends ChangeNotifier {
     if (caloriasController.text.trim().isNotEmpty &&
         (kcal == null || kcal <= 0)) {
       return 'As calorias devem ser maiores que 0 Kcal.';
-    }
-
-    final latTexto = latitudeController.text.trim();
-    final lonTexto = longitudeController.text.trim();
-    if (latTexto.isNotEmpty != lonTexto.isNotEmpty) {
-      return 'Informe latitude e longitude juntas, ou deixe ambas em branco.';
-    }
-    if (latTexto.isNotEmpty) {
-      final lat = latitude;
-      final lon = longitude;
-      if (lat == null || lat < -90 || lat > 90) {
-        return 'A latitude deve estar entre -90 e 90.';
-      }
-      if (lon == null || lon < -180 || lon > 180) {
-        return 'A longitude deve estar entre -180 e 180.';
-      }
     }
 
     return null;

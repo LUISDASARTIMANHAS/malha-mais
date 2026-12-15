@@ -28,6 +28,7 @@ class CabecalhoDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +56,7 @@ class CabecalhoDashboard extends StatelessWidget {
                   padding: const EdgeInsets.all(2),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: CoresMalha.verdeNeon, width: 1.5),
+                    border: Border.all(color: cores.neon, width: 1.5),
                   ),
                   child: AvatarInicial(nome: nome, raio: 19),
                 ),
@@ -67,14 +68,14 @@ class CabecalhoDashboard extends StatelessWidget {
         Text(
           saudacao,
           style: tema.headlineSmall?.copyWith(
-            color: Colors.white,
+            color: cores.textoPrimario,
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           'Vamos superar suas metas hoje.',
-          style: tema.bodyMedium?.copyWith(color: CoresMalha.textoSecundario),
+          style: tema.bodyMedium?.copyWith(color: cores.textoSecundarioApp),
         ),
       ],
     );

@@ -131,20 +131,7 @@ class CalculadoraAnalytics {
     }).toList();
   }
 
-  static int _estimarPassos(AtividadeFisica a) {
-    final minutos = a.duracaoSegundos / 60.0;
-    switch (a.modalidade) {
-      case ModalidadeAtividade.running:
-        final dist = a.distanciaKm;
-        if (dist != null && dist > 0) return (dist * 1300).round();
-        return (minutos * 140).round();
-      case ModalidadeAtividade.cycling:
-        return 0;
-      case ModalidadeAtividade.weightTraining:
-      case ModalidadeAtividade.dynamicExercises:
-        return (minutos * 40).round();
-    }
-  }
+  static int _estimarPassos(AtividadeFisica a) => a.passosEstimados;
 
   static List<PontoGraficoAnalytics> _calcularPontosSemana(
     List<AtividadeFisica> atuais,

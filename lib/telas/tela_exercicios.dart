@@ -40,8 +40,10 @@ class _TelaExerciciosState extends State<TelaExercicios> {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
+
     return Scaffold(
-      backgroundColor: CoresMalha.fundo,
+      backgroundColor: cores.fundoApp,
       body: FundoBrilho(
         child: SafeArea(
           bottom: false,
@@ -50,23 +52,23 @@ class _TelaExerciciosState extends State<TelaExercicios> {
             children: [
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Exercícios',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: cores.textoPrimario,
                             fontSize: 24,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           'Registre sessões e acompanhe seu desempenho.',
                           style: TextStyle(
-                            color: CoresMalha.textoSecundario,
+                            color: cores.textoSecundarioApp,
                             fontSize: 13,
                           ),
                         ),
@@ -77,12 +79,12 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                     onPressed: _abrirHistorico,
                     tooltip: 'Histórico de Atividades',
                     style: IconButton.styleFrom(
-                      backgroundColor: CoresMalha.cartao,
-                      foregroundColor: Colors.white,
+                      backgroundColor: cores.cartaoApp,
+                      foregroundColor: cores.textoPrimario,
                       fixedSize: const Size(44, 44),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
-                        side: const BorderSide(color: CoresMalha.borda),
+                        side: BorderSide(color: cores.bordaApp),
                       ),
                     ),
                     icon: const Icon(Icons.history_rounded, size: 20),
@@ -91,7 +93,7 @@ class _TelaExerciciosState extends State<TelaExercicios> {
               ),
               const SizedBox(height: 20),
               CartaoMalha(
-                corBrilho: CoresMalha.verdeNeon,
+                corBrilho: cores.neon,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -101,32 +103,32 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: CoresMalha.verdeNeon.withValues(alpha: 0.16),
+                            color: cores.neon.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(13),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.add_task_rounded,
-                            color: CoresMalha.verdeNeon,
+                            color: cores.neon,
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
                                 'Registre seu treino',
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: cores.textoPrimario,
                                   fontSize: 16.5,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
                                 'Anote sua atividade e acompanhe seu progresso.',
                                 style: TextStyle(
-                                  color: CoresMalha.textoSecundario,
+                                  color: cores.textoSecundarioApp,
                                   fontSize: 12.5,
                                 ),
                               ),
@@ -138,8 +140,8 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                     const SizedBox(height: 16),
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: CoresMalha.verdeNeon,
-                        foregroundColor: CoresMalha.fundo,
+                        backgroundColor: cores.neon,
+                        foregroundColor: cores.sobreNeon,
                         minimumSize: const Size.fromHeight(50),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -159,10 +161,10 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'REGISTRO RÁPIDO POR MODALIDADE',
                 style: TextStyle(
-                  color: CoresMalha.textoSecundario,
+                  color: cores.textoSecundarioApp,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
@@ -190,9 +192,9 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: CoresMalha.cartao,
+                        color: cores.cartaoApp,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: CoresMalha.borda),
+                        border: Border.all(color: cores.bordaApp),
                       ),
                       child: Row(
                         children: [
@@ -215,8 +217,8 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                               m.rotulo,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: cores.textoPrimario,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -232,10 +234,10 @@ class _TelaExerciciosState extends State<TelaExercicios> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'ATIVIDADES RECENTES',
                     style: TextStyle(
-                      color: CoresMalha.textoSecundario,
+                      color: cores.textoSecundarioApp,
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
@@ -243,10 +245,10 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                   ),
                   TextButton(
                     onPressed: _abrirHistorico,
-                    child: const Text(
+                    child: Text(
                       'Ver tudo',
                       style: TextStyle(
-                        color: CoresMalha.verdeNeon,
+                        color: cores.neon,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                       ),
@@ -259,11 +261,11 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                 stream: _servico.observarAtividades(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: CoresMalha.verdeNeon,
+                          color: cores.neon,
                         ),
                       ),
                     );
@@ -273,16 +275,16 @@ class _TelaExerciciosState extends State<TelaExercicios> {
                     return CartaoMalha(
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.fitness_center,
-                            color: CoresMalha.textoSecundario,
+                            color: cores.textoSecundarioApp,
                           ),
                           const SizedBox(width: 12),
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Nenhum treino registrado ainda. Toque em "Registrar Atividade" para gravar sua primeira sessão.',
                               style: TextStyle(
-                                color: CoresMalha.textoSecundario,
+                                color: cores.textoSecundarioApp,
                                 fontSize: 13,
                               ),
                             ),
@@ -325,6 +327,7 @@ class _TileAtividadeRecente extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cores = context.cores;
     final detalhe = switch (atividade.modalidade) {
       ModalidadeAtividade.running || ModalidadeAtividade.cycling =>
         '${Formatadores.decimal(atividade.distanciaKm ?? 0, casas: 2)} km · ${atividade.duracaoFormatada}',
@@ -364,8 +367,8 @@ class _TileAtividadeRecente extends StatelessWidget {
                   children: [
                     Text(
                       atividade.modalidade.rotulo,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: cores.textoPrimario,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -373,8 +376,8 @@ class _TileAtividadeRecente extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '$detalhe · ${Formatadores.dataCurta(atividade.dataAtividade)}',
-                      style: const TextStyle(
-                        color: CoresMalha.textoSecundario,
+                      style: TextStyle(
+                        color: cores.textoSecundarioApp,
                         fontSize: 12,
                       ),
                     ),
@@ -383,8 +386,8 @@ class _TileAtividadeRecente extends StatelessWidget {
               ),
               Text(
                 '+${atividade.pontos} pts',
-                style: const TextStyle(
-                  color: CoresMalha.verdeNeon,
+                style: TextStyle(
+                  color: cores.neon,
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),

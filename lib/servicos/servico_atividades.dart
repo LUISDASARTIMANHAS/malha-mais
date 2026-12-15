@@ -216,6 +216,7 @@ class ServicoAtividades {
     final inicioSemana = inicioDia.subtract(Duration(days: agora.weekday - 1));
 
     int caloriasHoje = 0;
+    int passosHoje = 0;
     int segundosHoje = 0;
     double distanciaHoje = 0;
     int treinosSemana = 0;
@@ -231,6 +232,7 @@ class ServicoAtividades {
       final data = a.dataAtividade;
       if (!data.isBefore(inicioDia) && data.isBefore(fimDia)) {
         caloriasHoje += a.calorias ?? 0;
+        passosHoje += a.passosEstimados;
         segundosHoje += a.duracaoSegundos;
         distanciaHoje += a.distanciaKm ?? 0;
       }
@@ -241,6 +243,7 @@ class ServicoAtividades {
 
     await _docResumo(uid).set({
       'calorias': caloriasHoje,
+      'passos': passosHoje,
       'minutosAtivos': (segundosHoje / 60.0).round(),
       'distanciaHojeKm': distanciaHoje,
       'treinosNaSemana': treinosSemana,
