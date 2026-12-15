@@ -4,6 +4,8 @@ name: MALHA+ Android Release
 on:
   workflow_dispatch:
   push:
+    branches:
+      - "**"
     tags:
       - "v*"
 
