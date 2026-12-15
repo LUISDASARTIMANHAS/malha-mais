@@ -33,13 +33,15 @@ class FormularioDistancia extends StatelessWidget {
             children: [
               Icon(modalidade.icone, color: modalidade.corDestaque, size: 18),
               const SizedBox(width: 8),
-              Text(
-                tituloSecao,
-                style: const TextStyle(
-                  color: CoresMalha.textoSecundario,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+              Expanded(
+                child: Text(
+                  tituloSecao,
+                  style: const TextStyle(
+                    color: CoresMalha.textoSecundario,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
                 ),
               ),
             ],

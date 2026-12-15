@@ -79,6 +79,7 @@ class _GraficoVisaoGeralState extends State<GraficoVisaoGeral> {
                 ),
               ),
             ),
+            const SizedBox(width: 8),
             InkWell(
               onTap: widget.aoTocarCalendario,
               borderRadius: BorderRadius.circular(18),
@@ -188,17 +189,21 @@ class _GraficoVisaoGeralState extends State<GraficoVisaoGeral> {
                     children: [
                       for (var i = 0; i < widget.dados.length; i++)
                         Expanded(
-                          child: Text(
-                            widget.dados[i].rotulo,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: _indiceSelecionado == i
-                                  ? CoresMalha.verdeNeon
-                                  : CoresMalha.textoSecundario,
-                              fontSize: 11,
-                              fontWeight: _indiceSelecionado == i
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.dados[i].rotulo,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: _indiceSelecionado == i
+                                    ? CoresMalha.verdeNeon
+                                    : CoresMalha.textoSecundario,
+                                fontSize: 11,
+                                fontWeight: _indiceSelecionado == i
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                              ),
                             ),
                           ),
                         ),
@@ -277,28 +282,32 @@ class _GrupoBarrasDia extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             )
           : null,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          _BarraSerie(
-            altura: _calcularAltura(ponto.stepsK),
-            cor: CoresMalha.verdeNeon,
-            brilho: destacado,
-          ),
-          const SizedBox(width: 2.5),
-          _BarraSerie(
-            altura: _calcularAltura(ponto.caloriesK),
-            cor: CoresMalha.verdeEsmeralda,
-            brilho: destacado,
-          ),
-          const SizedBox(width: 2.5),
-          _BarraSerie(
-            altura: _calcularAltura(ponto.activeTimeK),
-            cor: CoresMalha.roxoNeon,
-            brilho: destacado,
-          ),
-        ],
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomCenter,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            _BarraSerie(
+              altura: _calcularAltura(ponto.stepsK),
+              cor: CoresMalha.verdeNeon,
+              brilho: destacado,
+            ),
+            const SizedBox(width: 2.5),
+            _BarraSerie(
+              altura: _calcularAltura(ponto.caloriesK),
+              cor: CoresMalha.verdeEsmeralda,
+              brilho: destacado,
+            ),
+            const SizedBox(width: 2.5),
+            _BarraSerie(
+              altura: _calcularAltura(ponto.activeTimeK),
+              cor: CoresMalha.roxoNeon,
+              brilho: destacado,
+            ),
+          ],
+        ),
       ),
     );
   }

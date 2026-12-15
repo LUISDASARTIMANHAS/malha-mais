@@ -242,13 +242,15 @@ class FormularioMusculacao extends StatelessWidget {
             children: [
               Icon(Icons.fitness_center, color: CoresMalha.roxoNeon, size: 18),
               SizedBox(width: 8),
-              Text(
-                'TREINO DE MUSCULAÇÃO',
-                style: TextStyle(
-                  color: CoresMalha.textoSecundario,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+              Expanded(
+                child: Text(
+                  'TREINO DE MUSCULAÇÃO',
+                  style: TextStyle(
+                    color: CoresMalha.textoSecundario,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
                 ),
               ),
             ],

@@ -216,13 +216,15 @@ class FormularioDinamicos extends StatelessWidget {
             children: [
               Icon(Icons.bolt, color: CoresMalha.verdeNeon, size: 18),
               SizedBox(width: 8),
-              Text(
-                'EXERCÍCIOS DINÂMICOS',
-                style: TextStyle(
-                  color: CoresMalha.textoSecundario,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
+              Expanded(
+                child: Text(
+                  'EXERCÍCIOS DINÂMICOS',
+                  style: TextStyle(
+                    color: CoresMalha.textoSecundario,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                  ),
                 ),
               ),
             ],

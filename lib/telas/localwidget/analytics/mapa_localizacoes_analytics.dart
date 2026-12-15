@@ -340,11 +340,15 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                             color: CoresMalha.verdeEsmeralda,
                           ),
                           const SizedBox(width: 4),
-                          Text(
-                            nome,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
+                          Flexible(
+                            child: Text(
+                              nome,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         ],

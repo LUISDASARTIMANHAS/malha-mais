@@ -124,40 +124,53 @@ class _SecaoTrofeusState extends State<SecaoTrofeus> {
       children: [
         Row(
           children: [
-            const Icon(
-              Icons.emoji_events_rounded,
-              color: CoresMalha.verdeNeon,
-              size: 19,
-            ),
-            const SizedBox(width: 7),
-            const Text(
-              'Troféus',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.emoji_events_rounded,
+                      color: CoresMalha.verdeNeon,
+                      size: 19,
+                    ),
+                    const SizedBox(width: 7),
+                    const Text(
+                      'Troféus',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: CoresMalha.verdeNeon.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: CoresMalha.verdeNeon.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Text(
+                        '$desbloqueados/${widget.trofeus.length}',
+                        style: const TextStyle(
+                          color: CoresMalha.verdeNeon,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: CoresMalha.verdeNeon.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: CoresMalha.verdeNeon.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Text(
-                '$desbloqueados/${widget.trofeus.length}',
-                style: const TextStyle(
-                  color: CoresMalha.verdeNeon,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const Spacer(),
             TextButton(
               onPressed: widget.aoTocarVerTodos,
               style: TextButton.styleFrom(
@@ -267,17 +280,21 @@ class SeletorFiltroTrofeus extends StatelessWidget {
                       width: 1.1,
                     ),
                   ),
-                  child: Text(
-                    opcao.rotulo,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: selecionado == opcao
-                          ? CoresMalha.verdeNeon
-                          : CoresMalha.textoSecundario,
-                      fontSize: 12,
-                      fontWeight: selecionado == opcao
-                          ? FontWeight.w700
-                          : FontWeight.w500,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      opcao.rotulo,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: selecionado == opcao
+                            ? CoresMalha.verdeNeon
+                            : CoresMalha.textoSecundario,
+                        fontSize: 12,
+                        fontWeight: selecionado == opcao
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),

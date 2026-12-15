@@ -35,27 +35,30 @@ class CampoEscuroAtividade extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              rotulo,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (opcional) ...[
-              const SizedBox(width: 6),
-              const Text(
-                '(Optional)',
-                style: TextStyle(
-                  color: CoresMalha.textoSecundario,
-                  fontSize: 11,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Text(
+                rotulo,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
+              if (opcional) ...[
+                const SizedBox(width: 6),
+                const Text(
+                  '(Optional)',
+                  style: TextStyle(
+                    color: CoresMalha.textoSecundario,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
         const SizedBox(height: 8),
         TextField(

@@ -145,6 +145,7 @@ class _SecaoLocalizacaoAtividadeState extends State<SecaoLocalizacaoAtividade> {
           if (widget.localizacoesPredefinidas.isNotEmpty) ...[
             DropdownButtonFormField<String>(
               initialValue: _localizacaoSelecionadaId,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Localização salva',
                 prefixIcon: Icon(Icons.bookmark_outline),
