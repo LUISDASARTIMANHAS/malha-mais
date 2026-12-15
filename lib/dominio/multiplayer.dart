@@ -3,6 +3,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:malhamais/dominio/atividade.dart';
+import 'package:malhamais/dominio/perfil_usuario.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
 
 /// Escopo geográfico ou social do ranking.
@@ -500,7 +501,7 @@ class ConquistaMultiplayer {
   }
 }
 
-/// Resultado de busca de atleta para adicionar como amigo ou convidar.
+/// Resultado de busca ou listagem de atleta na comunidade Multiplayer.
 class UsuarioBuscaMultiplayer {
   const UsuarioBuscaMultiplayer({
     required this.usuarioId,
@@ -508,6 +509,8 @@ class UsuarioBuscaMultiplayer {
     this.cidade,
     this.estado,
     this.fotoUrl,
+    this.visibilidade = VisibilidadePerfil.publico,
+    this.modalidades = const [],
   });
 
   final String usuarioId;
@@ -515,6 +518,51 @@ class UsuarioBuscaMultiplayer {
   final String? cidade;
   final String? estado;
   final String? fotoUrl;
+  final VisibilidadePerfil visibilidade;
+  final List<Modalidade> modalidades;
+
+  bool get ehPublico => visibilidade == VisibilidadePerfil.publico;
+  bool get ehPrivado => !ehPublico;
+
+  factory UsuarioBuscaMultiplayer.fromMap(
+    String id,
+    Map<String, dynamic> map,
+  ) {
+    final nomeBruto = (map['nome'] as String?)?.trim();
+    final nome =
+        (nomeBruto != null && nomeBruto.isNotEmpty) ? nomeBruto : 'Atleta';
+
+    final visRaw = map['visibilidade'] as String?;
+    var visibilidade = VisibilidadePerfil.publico;
+    for (final v in VisibilidadePerfil.values) {
+      if (v.name == visRaw) {
+        visibilidade = v;
+        break;
+      }
+    }
+
+    final ehPublico = visibilidade == VisibilidadePerfil.publico;
+    final modalidades = <Modalidade>[];
+    if (ehPublico && map['modalidades'] is List) {
+      for (final item in (map['modalidades'] as List)) {
+        for (final m in Modalidade.values) {
+          if (m.name == item && !modalidades.contains(m)) {
+            modalidades.add(m);
+          }
+        }
+      }
+    }
+
+    return UsuarioBuscaMultiplayer(
+      usuarioId: id,
+      nome: nome,
+      cidade: ehPublico ? (map['cidade'] as String?)?.trim() : null,
+      estado: ehPublico ? (map['estado'] as String?)?.trim() : null,
+      fotoUrl: map['fotoUrl'] as String?,
+      visibilidade: visibilidade,
+      modalidades: modalidades,
+    );
+  }
 }
 
 /// Conjunto completo de dados carregados para a tela Multiplayer.
@@ -527,6 +575,7 @@ class DadosMultiplayer {
     required this.minhasCompeticoes,
     required this.conquistas,
     required this.temLocalizacaoReferencia,
+    this.perfis = const [],
   });
 
   static const DadosMultiplayer vazio = DadosMultiplayer(
@@ -537,6 +586,7 @@ class DadosMultiplayer {
     minhasCompeticoes: [],
     conquistas: [],
     temLocalizacaoReferencia: false,
+    perfis: [],
   );
 
   final DesempenhoCompetitivo desempenho;
@@ -546,6 +596,7 @@ class DadosMultiplayer {
   final List<CompeticaoUsuario> minhasCompeticoes;
   final List<ConquistaMultiplayer> conquistas;
   final bool temLocalizacaoReferencia;
+  final List<UsuarioBuscaMultiplayer> perfis;
 }
 
 /// Cálculos puros de elegibilidade e pontuação para o Multiplayer.

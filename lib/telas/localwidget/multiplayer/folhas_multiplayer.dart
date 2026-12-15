@@ -7,6 +7,7 @@ import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/dominio/multiplayer.dart';
 import 'package:malhamais/servicos/servico_multiplayer.dart';
 import 'package:malhamais/telas/localwidget/multiplayer/secao_ranking_multiplayer.dart';
+import 'package:malhamais/telas/localwidget/perfil/cabecalho_perfil.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
 import 'package:malhamais/util/widget/avatar_inicial.dart';
 import 'package:malhamais/util/widget/cartao_malha.dart';
@@ -107,15 +108,17 @@ class _TelaRankingCompletoState extends State<TelaRankingCompleto> {
   }
 }
 
-/// Folha inferior para buscar atletas públicos no Firestore e adicionar amigos.
+/// Folha inferior para buscar atletas (públicos e privados) e adicionar amigos.
 class FolhaBuscarAmigos extends StatefulWidget {
   const FolhaBuscarAmigos({
     super.key,
     required this.idsAmigosExistentes,
+    this.perfisIniciais = const [],
     this.servico,
   });
 
   final Set<String> idsAmigosExistentes;
+  final List<UsuarioBuscaMultiplayer> perfisIniciais;
   final ServicoMultiplayer? servico;
 
   @override
@@ -213,10 +216,15 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
     }
   }
 
-  Future<void> _adicionar(UsuarioBuscaMultiplayer atleta) async {
+  Future<ResultadoMultiplayer> _adicionar(UsuarioBuscaMultiplayer atleta) async {
+    if (atleta.ehPrivado) {
+      return const ResultadoMultiplayer.erro(
+        'Não é possível adicionar um perfil privado aos amigos.',
+      );
+    }
     setState(() => _adicionandoId = atleta.usuarioId);
     final res = await _servico.adicionarAmigo(atleta);
-    if (!mounted) return;
+    if (!mounted) return res;
     setState(() => _adicionandoId = null);
     if (res.sucesso) {
       setState(() => _adicionados.add(atleta.usuarioId));
@@ -228,6 +236,22 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(res.erro ?? 'Erro ao adicionar.')));
     }
+    return res;
+  }
+
+  void _abrirPerfil(UsuarioBuscaMultiplayer atleta) {
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      useRootNavigator: true,
+      showDragHandle: true,
+      backgroundColor: context.cores.cartaoApp,
+      builder: (_) => FolhaPerfilAtleta(
+        perfil: atleta,
+        jaAmigo: _adicionados.contains(atleta.usuarioId),
+        aoAdicionarAmigo: _adicionar,
+      ),
+    );
   }
 
   @override
@@ -236,6 +260,8 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
     final cores = context.cores;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final termoAtual = _controleBusca.text.trim();
+    final listaExibida =
+        termoAtual.isEmpty ? widget.perfisIniciais : _resultados;
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + bottom),
@@ -244,7 +270,7 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Buscar Amigos',
+            'Buscar Atletas',
             style: tema.titleLarge?.copyWith(
               color: cores.textoPrimario,
               fontWeight: FontWeight.w800,
@@ -252,7 +278,7 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Encontre atletas com perfil público para comparar desempenho e criar desafios.',
+            'Encontre atletas na comunidade. Perfis públicos podem ser adicionados aos amigos; perfis privados ficam restritos.',
             style: tema.bodySmall?.copyWith(color: cores.textoSecundarioApp),
           ),
           const SizedBox(height: 14),
@@ -327,75 +353,135 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
                 ),
               ),
             )
-          else if (_resultados.isEmpty)
+          else if (listaExibida.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 termoAtual.isEmpty
-                    ? 'Digite um nome para pesquisar atletas públicos.'
+                    ? 'Digite um nome para pesquisar atletas.'
                     : (_jaBuscou && _ultimoTermoBuscado == termoAtual
-                        ? 'Nenhum atleta público encontrado com esse nome.'
-                        : 'Toque em Buscar para pesquisar atletas públicos.'),
+                        ? 'Nenhum atleta encontrado com esse nome.'
+                        : 'Toque em Buscar para pesquisar atletas.'),
                 style: tema.bodySmall?.copyWith(color: cores.textoSecundarioApp),
               ),
             )
           else
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
+              constraints: const BoxConstraints(maxHeight: 280),
               child: ListView.separated(
                 shrinkWrap: true,
-                itemCount: _resultados.length,
+                itemCount: listaExibida.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 8),
                 itemBuilder: (context, i) {
-                  final atleta = _resultados[i];
+                  final atleta = listaExibida[i];
                   final jaAmigo = _adicionados.contains(atleta.usuarioId);
                   final local = [atleta.cidade, atleta.estado]
                       .where((e) => e != null && e.trim().isNotEmpty)
                       .join(' - ');
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: cores.fundoApp,
+                  return Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () => _abrirPerfil(atleta),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: cores.bordaApp),
-                    ),
-                    child: Row(
-                      children: [
-                        AvatarInicial(nome: atleta.nome, raio: 18),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                atleta.nome,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: tema.bodyMedium?.copyWith(
-                                  color: cores.textoPrimario,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              if (local.isNotEmpty)
-                                Text(
-                                  local,
-                                  style: tema.labelSmall?.copyWith(
-                                    color: cores.textoSecundarioApp,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cores.fundoApp,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: cores.bordaApp),
+                        ),
+                        child: Row(
+                          children: [
+                            AvatarPerfil(
+                              nome: atleta.nome,
+                              fotoUrl: atleta.fotoUrl,
+                              raio: 18,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    atleta.nome,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: tema.bodyMedium?.copyWith(
+                                      color: cores.textoPrimario,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
+                                  if (atleta.ehPrivado)
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.lock_outline,
+                                          size: 13,
+                                          color: cores.textoSecundarioApp,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Perfil privado',
+                                          style: tema.labelSmall?.copyWith(
+                                            color: cores.textoSecundarioApp,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  else if (local.isNotEmpty)
+                                    Text(
+                                      local,
+                                      style: tema.labelSmall?.copyWith(
+                                        color: cores.textoSecundarioApp,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (atleta.ehPrivado)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
                                 ),
-                            ],
-                          ),
+                                decoration: BoxDecoration(
+                                  color: cores.cartaoApp,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: cores.bordaApp),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.lock_outline,
+                                      size: 13,
+                                      color: cores.textoSecundarioApp,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'Privado',
+                                      style: tema.labelSmall?.copyWith(
+                                        color: cores.textoSecundarioApp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              TextButton(
+                                onPressed:
+                                    (jaAmigo || _adicionandoId == atleta.usuarioId)
+                                        ? null
+                                        : () => _adicionar(atleta),
+                                child: Text(jaAmigo ? 'Amigo ✓' : 'Adicionar'),
+                              ),
+                          ],
                         ),
-                        TextButton(
-                          onPressed: (jaAmigo || _adicionandoId == atleta.usuarioId)
-                              ? null
-                              : () => _adicionar(atleta),
-                          child: Text(jaAmigo ? 'Amigo ✓' : 'Adicionar'),
-                        ),
-                      ],
+                      ),
                     ),
                   );
                 },
@@ -406,6 +492,7 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
     );
   }
 }
+
 
 /// Folha inferior para configurar e criar um desafio privado entre amigos.
 class FolhaCriarDesafio extends StatefulWidget {
@@ -711,6 +798,7 @@ class FolhaPerfilCompetidor extends StatelessWidget {
   }
 }
 
+
 class _DadoPerfil extends StatelessWidget {
   const _DadoPerfil({
     required this.rotulo,
@@ -840,6 +928,7 @@ class FolhaConquistasMultiplayer extends StatelessWidget {
   }
 }
 
+
 /// Folha com a lista completa de amigos conectados.
 class FolhaTodosAmigos extends StatelessWidget {
   const FolhaTodosAmigos({
@@ -938,6 +1027,219 @@ class FolhaTodosAmigos extends StatelessWidget {
                 },
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Folha de visualização de perfil de um atleta (público ou privado).
+class FolhaPerfilAtleta extends StatefulWidget {
+  const FolhaPerfilAtleta({
+    super.key,
+    required this.perfil,
+    required this.jaAmigo,
+    this.aoAdicionarAmigo,
+  });
+
+  final UsuarioBuscaMultiplayer perfil;
+  final bool jaAmigo;
+  final Future<ResultadoMultiplayer> Function(UsuarioBuscaMultiplayer perfil)?
+      aoAdicionarAmigo;
+
+  @override
+  State<FolhaPerfilAtleta> createState() => _FolhaPerfilAtletaState();
+}
+
+class _FolhaPerfilAtletaState extends State<FolhaPerfilAtleta> {
+  late bool _jaAmigo = widget.jaAmigo;
+  bool _adicionando = false;
+
+  Future<void> _adicionar() async {
+    final acao = widget.aoAdicionarAmigo;
+    if (acao == null || widget.perfil.ehPrivado || _jaAmigo || _adicionando) {
+      return;
+    }
+    setState(() => _adicionando = true);
+    final res = await acao(widget.perfil);
+    if (!mounted) return;
+    setState(() {
+      _adicionando = false;
+      if (res.sucesso) _jaAmigo = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context).textTheme;
+    final cores = context.cores;
+    final perfil = widget.perfil;
+    final local = [perfil.cidade, perfil.estado]
+        .where((e) => e != null && e.trim().isNotEmpty)
+        .join(' - ');
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AvatarPerfil(
+            nome: perfil.nome,
+            fotoUrl: perfil.fotoUrl,
+            raio: 36,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  perfil.nome,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tema.titleLarge?.copyWith(
+                    color: cores.textoPrimario,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (perfil.ehPrivado) ...[
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.lock_outline,
+                  size: 18,
+                  color: cores.textoSecundarioApp,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (perfil.ehPrivado) ...[
+            const SizedBox(height: 10),
+            CartaoMalha(
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: cores.fundoApp,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: cores.bordaApp),
+                    ),
+                    child: Icon(
+                      Icons.lock_outline,
+                      color: cores.textoSecundarioApp,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Este perfil é privado',
+                          style: tema.titleSmall?.copyWith(
+                            color: cores.textoPrimario,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Perfis privados não permitem adicionar amizade nem visualizar informações do perfil.',
+                          style: tema.bodySmall?.copyWith(
+                            color: cores.textoSecundarioApp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            Text(
+              local.isNotEmpty ? local : 'Perfil público',
+              style: tema.bodySmall?.copyWith(color: cores.textoSecundarioApp),
+            ),
+            if (perfil.modalidades.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: perfil.modalidades
+                    .map(
+                      (m) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: cores.fundoApp,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: cores.bordaApp),
+                        ),
+                        child: Text(
+                          m.rotulo,
+                          style: tema.labelMedium?.copyWith(
+                            color: cores.textoPrimario,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: _jaAmigo
+                  ? OutlinedButton.icon(
+                      onPressed: null,
+                      icon: Icon(Icons.check, size: 18, color: cores.esmeralda),
+                      label: Text(
+                        'Amigo ✓',
+                        style: TextStyle(
+                          color: cores.esmeralda,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: cores.bordaApp),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    )
+                  : FilledButton.icon(
+                      onPressed: _adicionando ? null : _adicionar,
+                      icon: _adicionando
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: cores.sobreNeon,
+                              ),
+                            )
+                          : const Icon(Icons.person_add_alt_1, size: 18),
+                      label: const Text('Adicionar aos amigos'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: cores.neon,
+                        foregroundColor: cores.sobreNeon,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+            ),
+          ],
         ],
       ),
     );

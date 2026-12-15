@@ -10,6 +10,7 @@ import 'package:malhamais/telas/localwidget/multiplayer/card_desempenho_competit
 import 'package:malhamais/telas/localwidget/multiplayer/folhas_multiplayer.dart';
 import 'package:malhamais/telas/localwidget/multiplayer/secao_amigos_multiplayer.dart';
 import 'package:malhamais/telas/localwidget/multiplayer/secao_minhas_competicoes.dart';
+import 'package:malhamais/telas/localwidget/multiplayer/secao_perfis_multiplayer.dart';
 import 'package:malhamais/telas/localwidget/multiplayer/secao_ranking_multiplayer.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
 import 'package:malhamais/util/widget/fundo_brilho.dart';
@@ -53,6 +54,7 @@ class _TelaMultiplayerState extends State<TelaMultiplayer> {
   bool _carregando = true;
   String? _erro;
   String? _desafioProcessandoId;
+  String? _adicionandoAmigoId;
 
   @override
   void initState() {
@@ -147,7 +149,7 @@ class _TelaMultiplayerState extends State<TelaMultiplayer> {
     }
   }
 
-  Future<void> _abrirBuscarAmigos() async {
+  Future<void> _abrirBuscarAmigos({bool mostrarPerfisIniciais = false}) async {
     final ids = (_dados?.amigos ?? const <AmigoMultiplayer>[])
         .map((a) => a.usuarioId)
         .toSet();
@@ -160,7 +162,52 @@ class _TelaMultiplayerState extends State<TelaMultiplayer> {
       backgroundColor: context.cores.cartaoApp,
       builder: (_) => FolhaBuscarAmigos(
         idsAmigosExistentes: ids,
+        perfisIniciais:
+            mostrarPerfisIniciais ? (_dados?.perfis ?? const []) : const [],
         servico: _servico,
+      ),
+    );
+  }
+
+  Future<ResultadoMultiplayer> _adicionarAmigoPerfil(
+    UsuarioBuscaMultiplayer perfil,
+  ) async {
+    setState(() => _adicionandoAmigoId = perfil.usuarioId);
+    final res = await _servico.adicionarAmigo(perfil);
+    if (!mounted) return res;
+    setState(() => _adicionandoAmigoId = null);
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            res.sucesso
+                ? (res.mensagem ?? 'Amigo adicionado!')
+                : (res.erro ?? 'Não foi possível adicionar amigo.'),
+          ),
+        ),
+      );
+    if (res.sucesso) {
+      _carregar();
+    }
+    return res;
+  }
+
+  void _abrirPerfilAtleta(UsuarioBuscaMultiplayer perfil) {
+    final ids = (_dados?.amigos ?? const <AmigoMultiplayer>[])
+        .map((a) => a.usuarioId)
+        .toSet();
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      useRootNavigator: true,
+      showDragHandle: true,
+      backgroundColor: context.cores.cartaoApp,
+      builder: (_) => FolhaPerfilAtleta(
+        perfil: perfil,
+        jaAmigo: ids.contains(perfil.usuarioId),
+        aoAdicionarAmigo: _adicionarAmigoPerfil,
       ),
     );
   }
@@ -337,6 +384,16 @@ class _TelaMultiplayerState extends State<TelaMultiplayer> {
                     aoCriarDesafio: _abrirCriarDesafio,
                     aoVerTodosAmigos: _abrirTodosAmigos,
                     aoTocarAmigo: _abrirPerfilAmigo,
+                  ),
+                  const SizedBox(height: 22),
+                  SecaoPerfisMultiplayer(
+                    perfis: dados.perfis,
+                    idsAmigos: dados.amigos.map((a) => a.usuarioId).toSet(),
+                    adicionandoId: _adicionandoAmigoId,
+                    aoVerTodosPerfis: () =>
+                        _abrirBuscarAmigos(mostrarPerfisIniciais: true),
+                    aoTocarPerfil: _abrirPerfilAtleta,
+                    aoAdicionarAmigo: _adicionarAmigoPerfil,
                   ),
                   const SizedBox(height: 22),
                   SecaoMinhasCompeticoes(

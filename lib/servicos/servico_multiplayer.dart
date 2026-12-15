@@ -268,6 +268,9 @@ class ServicoMultiplayer {
         (statusComunidadeSnap?.data()?['atletasAtivos'] as num?)?.toInt();
     final atletasAtivos = atletasAtivosDoc ?? rankingOrdenado.length;
 
+    // 7. Perfis da comunidade (públicos e privados) para descoberta.
+    final perfis = await _carregarPerfisSeguro(limite: 20);
+
     final ligaAtual = LigaCompetitiva.porXp(xpUsuario);
     final progressoLiga = ligaAtual.calcularProgresso(xpUsuario);
     final variacaoPosicao =
@@ -289,6 +292,7 @@ class ServicoMultiplayer {
       minhasCompeticoes: minhasCompeticoes,
       conquistas: conquistas,
       temLocalizacaoReferencia: temLocalizacaoReferencia,
+      perfis: perfis,
     );
   }
 
@@ -425,7 +429,57 @@ class ServicoMultiplayer {
     return buffer.toString().toLowerCase();
   }
 
-  /// Busca atletas públicos no Firestore pelo nome.
+  Future<QuerySnapshot<Map<String, dynamic>>> _lerColecaoUsuarios({
+    int limite = 200,
+  }) async {
+    try {
+      return await _firestore.collection('usuarios').limit(limite).get();
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      // Fallback caso as regras antigas (somente públicos) ainda estejam ativas.
+      return await _firestore
+          .collection('usuarios')
+          .where('visibilidade', isEqualTo: 'publico')
+          .limit(limite)
+          .get();
+    }
+  }
+
+  Future<List<UsuarioBuscaMultiplayer>> _carregarPerfisSeguro({
+    int limite = 20,
+  }) async {
+    try {
+      return await carregarPerfisComunidade(limite: limite);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Carrega perfis da comunidade (públicos e privados) para a seção de perfis.
+  Future<List<UsuarioBuscaMultiplayer>> carregarPerfisComunidade({
+    int limite = 20,
+  }) async {
+    final usuario = _auth.currentUser;
+    if (usuario == null) return const [];
+
+    final snap = await _lerColecaoUsuarios(limite: limite * 2);
+    final perfis = snap.docs
+        .where((doc) => doc.id != usuario.uid)
+        .map((doc) => UsuarioBuscaMultiplayer.fromMap(doc.id, doc.data()))
+        .toList();
+
+    perfis.sort((a, b) {
+      if (a.ehPublico != b.ehPublico) return a.ehPublico ? -1 : 1;
+      return normalizarTextoBusca(a.nome).compareTo(normalizarTextoBusca(b.nome));
+    });
+
+    if (perfis.length > limite) {
+      return perfis.sublist(0, limite);
+    }
+    return perfis;
+  }
+
+  /// Busca atletas (públicos e privados) no Firestore pelo nome.
   Future<List<UsuarioBuscaMultiplayer>> buscarUsuarios(String termo) async {
     final usuario = _auth.currentUser;
     if (usuario == null) return const [];
@@ -433,29 +487,12 @@ class ServicoMultiplayer {
     if (busca.isEmpty) return const [];
 
     try {
-      final snap = await _firestore
-          .collection('usuarios')
-          .where('visibilidade', isEqualTo: 'publico')
-          .limit(200)
-          .get();
+      final snap = await _lerColecaoUsuarios(limite: 200);
 
       final termoNormalizado = normalizarTextoBusca(busca);
       final encontrados = snap.docs
           .where((doc) => doc.id != usuario.uid)
-          .map((doc) {
-            final data = doc.data();
-            final nomeBruto = (data['nome'] as String?)?.trim();
-            final nome = (nomeBruto != null && nomeBruto.isNotEmpty)
-                ? nomeBruto
-                : 'Atleta';
-            return UsuarioBuscaMultiplayer(
-              usuarioId: doc.id,
-              nome: nome,
-              cidade: data['cidade'] as String?,
-              estado: data['estado'] as String?,
-              fotoUrl: data['fotoUrl'] as String?,
-            );
-          })
+          .map((doc) => UsuarioBuscaMultiplayer.fromMap(doc.id, doc.data()))
           .where((u) => normalizarTextoBusca(u.nome).contains(termoNormalizado))
           .toList();
 
@@ -465,6 +502,7 @@ class ServicoMultiplayer {
         final aPrefixo = aNorm.startsWith(termoNormalizado);
         final bPrefixo = bNorm.startsWith(termoNormalizado);
         if (aPrefixo != bPrefixo) return aPrefixo ? -1 : 1;
+        if (a.ehPublico != b.ehPublico) return a.ehPublico ? -1 : 1;
         return aNorm.compareTo(bNorm);
       });
 
@@ -478,13 +516,18 @@ class ServicoMultiplayer {
     }
   }
 
-  /// Adiciona um amigo na subcoleção do usuário no Firestore.
+  /// Adiciona um amigo público na subcoleção do usuário no Firestore.
   Future<ResultadoMultiplayer> adicionarAmigo(
     UsuarioBuscaMultiplayer atleta,
   ) async {
     final usuario = _auth.currentUser;
     if (usuario == null) {
       return const ResultadoMultiplayer.erro('Usuário não autenticado.');
+    }
+    if (atleta.ehPrivado) {
+      return const ResultadoMultiplayer.erro(
+        'Não é possível adicionar um perfil privado aos amigos.',
+      );
     }
 
     try {

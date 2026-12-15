@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/dominio/multiplayer.dart';
+import 'package:malhamais/dominio/perfil_usuario.dart';
 import 'package:malhamais/servicos/servico_multiplayer.dart';
 import 'package:malhamais/telas/localwidget/multiplayer/folhas_multiplayer.dart';
 import 'package:malhamais/telas/tela_multiplayer.dart';
@@ -39,6 +40,11 @@ class _ServicoMultiplayerStub extends ServicoMultiplayer {
         nome: 'Ana Clara',
         cidade: 'Curitiba',
         estado: 'PR',
+      ),
+      UsuarioBuscaMultiplayer(
+        usuarioId: 'u5',
+        nome: 'Lucas Privado',
+        visibilidade: VisibilidadePerfil.privado,
       ),
     ];
     return base
@@ -323,9 +329,44 @@ void main() {
       await tester.tap(find.byTooltip('Limpar busca'));
       await tester.pumpAndSettle();
       expect(
-        find.text('Digite um nome para pesquisar atletas públicos.'),
+        find.text('Digite um nome para pesquisar atletas.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('exibe perfil privado na busca sem permitir adicionar amizade', (
+      tester,
+    ) async {
+      final stub = _ServicoMultiplayerStub();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTema.escuro(),
+          home: Scaffold(
+            body: FolhaBuscarAmigos(
+              idsAmigosExistentes: const {},
+              servico: stub,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Lucas');
+      await tester.tap(find.text('Buscar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lucas Privado'), findsOneWidget);
+      expect(find.text('Perfil privado'), findsOneWidget);
+      expect(find.text('Privado'), findsOneWidget);
+      expect(find.text('Adicionar'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Lucas Privado'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Este perfil é privado'), findsOneWidget);
+      expect(find.text('Adicionar aos amigos'), findsNothing);
     });
 
     testWidgets('exibe mensagem de erro quando a busca falha', (tester) async {
@@ -350,6 +391,95 @@ void main() {
 
       expect(find.text('Sem conexão com o servidor.'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Perfis da Comunidade e privacidade', () {
+    test('UsuarioBuscaMultiplayer.fromMap oculta dados de perfis privados', () {
+      final privado = UsuarioBuscaMultiplayer.fromMap('u9', {
+        'nome': 'Carla Silva',
+        'visibilidade': 'privado',
+        'cidade': 'Recife',
+        'estado': 'PE',
+        'modalidades': ['corrida', 'yoga'],
+      });
+      expect(privado.ehPrivado, isTrue);
+      expect(privado.ehPublico, isFalse);
+      expect(privado.cidade, isNull);
+      expect(privado.estado, isNull);
+      expect(privado.modalidades, isEmpty);
+
+      final publico = UsuarioBuscaMultiplayer.fromMap('u10', {
+        'nome': 'Bruno Costa',
+        'visibilidade': 'publico',
+        'cidade': 'Belo Horizonte',
+        'estado': 'MG',
+        'modalidades': ['corrida', 'ciclismo'],
+      });
+      expect(publico.ehPublico, isTrue);
+      expect(publico.cidade, 'Belo Horizonte');
+      expect(publico.estado, 'MG');
+      expect(publico.modalidades, [Modalidade.corrida, Modalidade.ciclismo]);
+    });
+
+    testWidgets('TelaMultiplayer exibe seção Perfis da Comunidade com público e privado', (
+      tester,
+    ) async {
+      const dadosComPerfis = DadosMultiplayer(
+        desempenho: DesempenhoCompetitivo.vazio,
+        desafios: [],
+        ranking: [],
+        amigos: [],
+        minhasCompeticoes: [],
+        conquistas: [],
+        temLocalizacaoReferencia: false,
+        perfis: [
+          UsuarioBuscaMultiplayer(
+            usuarioId: 'p1',
+            nome: 'Mariana Pública',
+            cidade: 'Florianópolis',
+            estado: 'SC',
+            visibilidade: VisibilidadePerfil.publico,
+            modalidades: [Modalidade.corrida],
+          ),
+          UsuarioBuscaMultiplayer(
+            usuarioId: 'p2',
+            nome: 'Rafael Privado',
+            visibilidade: VisibilidadePerfil.privado,
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTema.escuro(),
+          home: TelaMultiplayer(
+            servico: _ServicoMultiplayerStub(),
+            carregador: (_, __, ___) async => dadosComPerfis,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Perfis da Comunidade'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Perfis da Comunidade'), findsOneWidget);
+      expect(find.text('Mariana Pública'), findsOneWidget);
+      expect(find.text('Rafael Privado'), findsOneWidget);
+      expect(find.text('Adicionar'), findsOneWidget);
+      expect(find.text('Privado'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Rafael Privado'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Este perfil é privado'), findsOneWidget);
+      expect(find.text('Adicionar aos amigos'), findsNothing);
     });
   });
 }

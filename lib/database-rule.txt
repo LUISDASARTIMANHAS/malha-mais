@@ -78,7 +78,7 @@ service cloud.firestore {
     }
 
     match /usuarios/{uid} {
-      allow read: if dono(uid) || (request.auth != null && resource.data.visibilidade == 'publico');
+      allow read: if request.auth != null;
 
       // "premium" NÃO está em nenhuma lista: só o servidor (Admin SDK) escreve.
       allow create: if dono(uid)
