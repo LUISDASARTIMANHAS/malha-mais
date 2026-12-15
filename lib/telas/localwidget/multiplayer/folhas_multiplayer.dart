@@ -1,5 +1,7 @@
 // lib/telas/localwidget/multiplayer/folhas_multiplayer.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/dominio/multiplayer.dart';
@@ -124,29 +126,91 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
   final _controleBusca = TextEditingController();
   late final ServicoMultiplayer _servico = widget.servico ?? ServicoMultiplayer();
   List<UsuarioBuscaMultiplayer> _resultados = const [];
+  Timer? _debounce;
+  int _sequenciaBusca = 0;
   bool _buscando = false;
+  bool _jaBuscou = false;
+  String _ultimoTermoBuscado = '';
+  String? _erroBusca;
   String? _adicionandoId;
   late final Set<String> _adicionados = {...widget.idsAmigosExistentes};
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _controleBusca.dispose();
     super.dispose();
   }
 
-  Future<void> _buscar() async {
-    final termo = _controleBusca.text.trim();
-    if (termo.isEmpty) {
-      setState(() => _resultados = const []);
+  void _resetarResultados() {
+    _sequenciaBusca++;
+    setState(() {
+      _resultados = const [];
+      _buscando = false;
+      _jaBuscou = false;
+      _ultimoTermoBuscado = '';
+      _erroBusca = null;
+    });
+  }
+
+  void _aoAlterarTexto(String valor) {
+    _debounce?.cancel();
+    if (valor.trim().isEmpty) {
+      _resetarResultados();
       return;
     }
-    setState(() => _buscando = true);
-    final lista = await _servico.buscarUsuarios(termo);
-    if (!mounted) return;
+
+    setState(() => _erroBusca = null);
+    _debounce = Timer(
+      const Duration(milliseconds: 350),
+      () => _buscar(imediato: false),
+    );
+  }
+
+  void _limparBusca() {
+    _debounce?.cancel();
+    _controleBusca.clear();
+    _resetarResultados();
+  }
+
+  Future<void> _buscar({bool imediato = true}) async {
+    if (imediato) {
+      _debounce?.cancel();
+    }
+    final termo = _controleBusca.text.trim();
+    if (termo.isEmpty) {
+      _resetarResultados();
+      return;
+    }
+
+    final seq = ++_sequenciaBusca;
     setState(() {
-      _resultados = lista;
-      _buscando = false;
+      _buscando = true;
+      _erroBusca = null;
     });
+
+    try {
+      final lista = await _servico.buscarUsuarios(termo);
+      if (!mounted || seq != _sequenciaBusca) return;
+      setState(() {
+        _resultados = lista;
+        _buscando = false;
+        _jaBuscou = true;
+        _ultimoTermoBuscado = termo;
+      });
+    } catch (e) {
+      if (!mounted || seq != _sequenciaBusca) return;
+      final mensagem = e.toString().replaceFirst('Exception: ', '').trim();
+      setState(() {
+        _resultados = const [];
+        _buscando = false;
+        _jaBuscou = true;
+        _ultimoTermoBuscado = termo;
+        _erroBusca = mensagem.isNotEmpty
+            ? mensagem
+            : 'Não foi possível buscar atletas.';
+      });
+    }
   }
 
   Future<void> _adicionar(UsuarioBuscaMultiplayer atleta) async {
@@ -171,8 +235,9 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
     final tema = Theme.of(context).textTheme;
     final cores = context.cores;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    final termoAtual = _controleBusca.text.trim();
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -197,25 +262,44 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
                 child: TextField(
                   controller: _controleBusca,
                   textInputAction: TextInputAction.search,
+                  style: TextStyle(color: cores.textoPrimario),
+                  onChanged: _aoAlterarTexto,
                   onSubmitted: (_) => _buscar(),
                   decoration: InputDecoration(
                     hintText: 'Nome do atleta...',
+                    hintStyle: TextStyle(color: cores.textoSecundarioApp),
                     prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _controleBusca.text.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Limpar busca',
+                            onPressed: _limparBusca,
+                            icon: const Icon(Icons.close),
+                          )
+                        : null,
                     filled: true,
                     fillColor: cores.fundoApp,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(color: cores.bordaApp),
                     ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: cores.bordaApp),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: cores.neon),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
               FilledButton(
-                onPressed: _buscando ? null : _buscar,
+                onPressed: _buscando ? null : () => _buscar(),
                 style: FilledButton.styleFrom(
                   backgroundColor: cores.neon,
                   foregroundColor: cores.sobreNeon,
+                  minimumSize: const Size(88, 52),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 15,
@@ -233,13 +317,25 @@ class _FolhaBuscarAmigosState extends State<FolhaBuscarAmigos> {
                 child: CircularProgressIndicator(),
               ),
             )
+          else if (_erroBusca != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                _erroBusca!,
+                style: tema.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            )
           else if (_resultados.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                _controleBusca.text.trim().isEmpty
+                termoAtual.isEmpty
                     ? 'Digite um nome para pesquisar atletas públicos.'
-                    : 'Nenhum atleta público encontrado com esse nome.',
+                    : (_jaBuscou && _ultimoTermoBuscado == termoAtual
+                        ? 'Nenhum atleta público encontrado com esse nome.'
+                        : 'Toque em Buscar para pesquisar atletas públicos.'),
                 style: tema.bodySmall?.copyWith(color: cores.textoSecundarioApp),
               ),
             )

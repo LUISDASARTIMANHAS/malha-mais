@@ -5,15 +5,54 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/dominio/multiplayer.dart';
 import 'package:malhamais/servicos/servico_multiplayer.dart';
+import 'package:malhamais/telas/localwidget/multiplayer/folhas_multiplayer.dart';
 import 'package:malhamais/telas/tela_multiplayer.dart';
 import 'package:malhamais/util/tema/app_tema.dart';
 
 class _ServicoMultiplayerStub extends ServicoMultiplayer {
-  _ServicoMultiplayerStub();
+  _ServicoMultiplayerStub({this.lancarErroBusca = false});
+
+  final bool lancarErroBusca;
+  String? ultimoTermoBuscado;
 
   @override
   Future<ResultadoMultiplayer> participarDesafio(String desafioId) async {
     return const ResultadoMultiplayer.sucesso('Inscrição confirmada!');
+  }
+
+  @override
+  Future<List<UsuarioBuscaMultiplayer>> buscarUsuarios(String termo) async {
+    ultimoTermoBuscado = termo;
+    if (lancarErroBusca) {
+      throw Exception('Sem conexão com o servidor.');
+    }
+    final norm = ServicoMultiplayer.normalizarTextoBusca(termo);
+    const base = [
+      UsuarioBuscaMultiplayer(
+        usuarioId: 'u3',
+        nome: 'João Pedro',
+        cidade: 'São Paulo',
+        estado: 'SP',
+      ),
+      UsuarioBuscaMultiplayer(
+        usuarioId: 'u4',
+        nome: 'Ana Clara',
+        cidade: 'Curitiba',
+        estado: 'PR',
+      ),
+    ];
+    return base
+        .where(
+          (u) => ServicoMultiplayer.normalizarTextoBusca(u.nome).contains(norm),
+        )
+        .toList();
+  }
+
+  @override
+  Future<ResultadoMultiplayer> adicionarAmigo(
+    UsuarioBuscaMultiplayer atleta,
+  ) async {
+    return ResultadoMultiplayer.sucesso('${atleta.nome} adicionado aos amigos!');
   }
 }
 
@@ -229,6 +268,87 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Desafio 5K Corrida'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('FolhaBuscarAmigos', () {
+    test('normalizarTextoBusca ignora maiúsculas e acentos', () {
+      expect(ServicoMultiplayer.normalizarTextoBusca('  João Pedro '), 'joao pedro');
+      expect(ServicoMultiplayer.normalizarTextoBusca('ÁGUA Épica'), 'agua epica');
+    });
+
+    testWidgets('abre a barra de pesquisa sem erro de layout, busca com e sem acento e adiciona amigo', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final stub = _ServicoMultiplayerStub();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTema.escuro(),
+          home: Scaffold(
+            body: FolhaBuscarAmigos(
+              idsAmigosExistentes: const {'u4'},
+              servico: stub,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Buscar'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'joao');
+      await tester.tap(find.text('Buscar'));
+      await tester.pumpAndSettle();
+
+      expect(stub.ultimoTermoBuscado, 'joao');
+      expect(find.text('João Pedro'), findsOneWidget);
+      expect(find.text('Adicionar'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Adicionar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Amigo ✓'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Limpar busca'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Digite um nome para pesquisar atletas públicos.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('exibe mensagem de erro quando a busca falha', (tester) async {
+      final stub = _ServicoMultiplayerStub(lancarErroBusca: true);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTema.escuro(),
+          home: Scaffold(
+            body: FolhaBuscarAmigos(
+              idsAmigosExistentes: const {},
+              servico: stub,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), 'Ana');
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sem conexão com o servidor.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

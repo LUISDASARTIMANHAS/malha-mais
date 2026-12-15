@@ -412,6 +412,19 @@ class ServicoMultiplayer {
     }
   }
 
+  /// Normaliza texto para comparação de busca (minúsculas e sem acentos).
+  static String normalizarTextoBusca(String texto) {
+    const comAcento = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝ';
+    const semAcento = 'aaaaaaceeeeiiiinooooouuuuyyAAAAAACEEEEIIIINOOOOOUUUUY';
+    final buffer = StringBuffer();
+    for (final rune in texto.trim().runes) {
+      final char = String.fromCharCode(rune);
+      final idx = comAcento.indexOf(char);
+      buffer.write(idx >= 0 ? semAcento[idx] : char);
+    }
+    return buffer.toString().toLowerCase();
+  }
+
   /// Busca atletas públicos no Firestore pelo nome.
   Future<List<UsuarioBuscaMultiplayer>> buscarUsuarios(String termo) async {
     final usuario = _auth.currentUser;
@@ -423,26 +436,45 @@ class ServicoMultiplayer {
       final snap = await _firestore
           .collection('usuarios')
           .where('visibilidade', isEqualTo: 'publico')
-          .limit(30)
+          .limit(200)
           .get();
 
-      final termoLower = busca.toLowerCase();
-      return snap.docs
+      final termoNormalizado = normalizarTextoBusca(busca);
+      final encontrados = snap.docs
           .where((doc) => doc.id != usuario.uid)
           .map((doc) {
             final data = doc.data();
+            final nomeBruto = (data['nome'] as String?)?.trim();
+            final nome = (nomeBruto != null && nomeBruto.isNotEmpty)
+                ? nomeBruto
+                : 'Atleta';
             return UsuarioBuscaMultiplayer(
               usuarioId: doc.id,
-              nome: (data['nome'] as String?)?.trim() ?? 'Atleta',
+              nome: nome,
               cidade: data['cidade'] as String?,
               estado: data['estado'] as String?,
               fotoUrl: data['fotoUrl'] as String?,
             );
           })
-          .where((u) => u.nome.toLowerCase().contains(termoLower))
+          .where((u) => normalizarTextoBusca(u.nome).contains(termoNormalizado))
           .toList();
+
+      encontrados.sort((a, b) {
+        final aNorm = normalizarTextoBusca(a.nome);
+        final bNorm = normalizarTextoBusca(b.nome);
+        final aPrefixo = aNorm.startsWith(termoNormalizado);
+        final bPrefixo = bNorm.startsWith(termoNormalizado);
+        if (aPrefixo != bPrefixo) return aPrefixo ? -1 : 1;
+        return aNorm.compareTo(bNorm);
+      });
+
+      return encontrados;
+    } on FirebaseException catch (e) {
+      throw Exception(
+        _mensagemErroFirebase(e, 'Não foi possível buscar atletas.'),
+      );
     } catch (_) {
-      return const [];
+      throw Exception('Não foi possível buscar atletas.');
     }
   }
 
