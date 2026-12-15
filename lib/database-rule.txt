@@ -78,7 +78,7 @@ service cloud.firestore {
     }
 
     match /usuarios/{uid} {
-      allow read: if dono(uid);
+      allow read: if dono(uid) || (request.auth != null && resource.data.visibilidade == 'publico');
 
       // "premium" NÃO está em nenhuma lista: só o servidor (Admin SDK) escreve.
       allow create: if dono(uid)
@@ -120,6 +120,58 @@ service cloud.firestore {
         allow delete: if dono(uid)
           && resource.data.origem == 'manual';
       }
+
+      // Lista de amigos do usuário no Multiplayer.
+      match /amigos/{amigoId} {
+        allow read, write: if dono(uid);
+      }
+
+      // Conquistas Multiplayer: app lê; servidor concede.
+      match /conquistas_multiplayer/{conquistaId} {
+        allow read: if dono(uid);
+        allow write: if false;
+      }
+    }
+
+    // Desafios coletivos e privados do Multiplayer.
+    match /multiplayer_desafios/{desafioId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.criadorId == request.auth.uid
+        && request.resource.data.privado == true;
+      allow update: if request.auth != null
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantesCount']);
+      allow delete: if false;
+
+      match /participantes/{participanteUid} {
+        allow read: if request.auth != null;
+        allow create: if dono(participanteUid);
+        allow update, delete: if false;
+      }
+    }
+
+    // Ranking oficial calculado pelo servidor.
+    match /multiplayer_ranking/{entryId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Metadados da comunidade (ex.: atletas ativos).
+    match /multiplayer_meta/{doc} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Convites de competições privadas entre amigos.
+    match /multiplayer_convites/{conviteId} {
+      allow read: if request.auth != null
+        && (resource.data.remetenteId == request.auth.uid
+            || resource.data.destinatarioId == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.remetenteId == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.destinatarioId == request.auth.uid;
+      allow delete: if false;
     }
   }
 }

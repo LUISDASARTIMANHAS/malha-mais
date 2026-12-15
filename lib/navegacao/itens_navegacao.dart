@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:malhamais/telas/tela_analytics.dart';
 import 'package:malhamais/telas/tela_dashboard.dart';
 import 'package:malhamais/telas/tela_exercicios.dart';
+import 'package:malhamais/telas/tela_multiplayer.dart';
 import 'package:malhamais/telas/tela_perfil.dart';
 import 'package:malhamais/util/widget/nav/item_nav.dart';
 
@@ -17,7 +18,7 @@ String nomeDeExibicao(User usuario) {
   return nome.isEmpty ? (usuario.email ?? '') : nome;
 }
 
-/// Monta as 4 abas da área logada (ordem = ordem na barra).
+/// Monta as 5 abas da área logada (ordem = ordem na barra).
 ///
 /// @param usuario usuário autenticado.
 /// @param aoSair ação de encerrar a sessão.
@@ -38,6 +39,12 @@ List<ItemNav> construirItensNavegacao({
       icone: Icons.fitness_center_outlined,
       iconeSelecionado: Icons.fitness_center,
       construirRaiz: (_) => const TelaExercicios(),
+    ),
+    ItemNav(
+      rotulo: 'Multiplayer',
+      icone: Icons.emoji_events_outlined,
+      iconeSelecionado: Icons.emoji_events,
+      construirRaiz: (_) => const TelaMultiplayer(),
     ),
     ItemNav(
       rotulo: 'Estatísticas',

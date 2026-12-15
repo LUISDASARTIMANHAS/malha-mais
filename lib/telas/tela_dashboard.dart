@@ -27,8 +27,9 @@ class TelaDashboard extends StatefulWidget {
 class _TelaDashboardState extends State<TelaDashboard> {
   // Posições das abas na barra (ver itens_navegacao.dart).
   static const int _abaExercicios = 1;
-  static const int _abaAnalytics = 2;
-  static const int _abaPerfil = 3;
+  static const int _abaMultiplayer = 2;
+  static const int _abaAnalytics = 3;
+  static const int _abaPerfil = 4;
 
   final _chaveScaffold = GlobalKey<ScaffoldState>();
   late final ControleTelaDashboard _controle;
@@ -102,6 +103,11 @@ class _TelaDashboardState extends State<TelaDashboard> {
             icone: Icons.fitness_center,
             rotulo: 'Exercícios',
             aoTocar: () => _irParaAba(_abaExercicios),
+          ),
+          ItemMenuLateral(
+            icone: Icons.emoji_events,
+            rotulo: 'Multiplayer',
+            aoTocar: () => _irParaAba(_abaMultiplayer),
           ),
           ItemMenuLateral(
             icone: Icons.insights,
