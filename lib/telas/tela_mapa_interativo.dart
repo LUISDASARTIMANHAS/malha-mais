@@ -1,7 +1,6 @@
 // lib/telas/tela_mapa_interativo.dart
 
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_google_interativo.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
@@ -24,7 +23,7 @@ class TelaMapaInterativo extends StatefulWidget {
 
 class _TelaMapaInterativoState extends State<TelaMapaInterativo> {
   late String? _idSelecionado = widget.idInicialSelecionado;
-  MapType _tipoMapa = MapType.normal;
+  TipoMapaInterativo _tipoMapa = TipoMapaInterativo.escuro;
 
   LocalizacaoRotaAnalytics? get _rotaSelecionada {
     if (_idSelecionado == null) return null;
@@ -34,18 +33,16 @@ class _TelaMapaInterativoState extends State<TelaMapaInterativo> {
     return null;
   }
 
-  String _rotuloTipoMapa(MapType tipo) {
+  String _rotuloTipoMapa(TipoMapaInterativo tipo) {
     switch (tipo) {
-      case MapType.normal:
+      case TipoMapaInterativo.escuro:
         return 'Escuro';
-      case MapType.satellite:
-        return 'Satélite';
-      case MapType.hybrid:
-        return 'Híbrido';
-      case MapType.terrain:
-        return 'Terreno';
-      case MapType.none:
+      case TipoMapaInterativo.padrao:
         return 'Padrão';
+      case TipoMapaInterativo.satelite:
+        return 'Satélite';
+      case TipoMapaInterativo.terreno:
+        return 'Terreno';
     }
   }
 
@@ -65,19 +62,19 @@ class _TelaMapaInterativoState extends State<TelaMapaInterativo> {
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         actions: [
-          PopupMenuButton<MapType>(
+          PopupMenuButton<TipoMapaInterativo>(
             initialValue: _tipoMapa,
             tooltip: 'Tipo de mapa',
             color: CoresMalha.cartao,
             onSelected: (tipo) => setState(() => _tipoMapa = tipo),
             itemBuilder: (context) => [
-              MapType.normal,
-              MapType.satellite,
-              MapType.hybrid,
-              MapType.terrain,
+              TipoMapaInterativo.escuro,
+              TipoMapaInterativo.padrao,
+              TipoMapaInterativo.satelite,
+              TipoMapaInterativo.terreno,
             ]
                 .map(
-                  (tipo) => PopupMenuItem<MapType>(
+                  (tipo) => PopupMenuItem<TipoMapaInterativo>(
                     value: tipo,
                     child: Row(
                       children: [

@@ -1,47 +1,31 @@
 // lib/telas/localwidget/analytics/mapa_google_interativo.dart
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:malhamais/telas/localwidget/analytics/mapa_localizacoes_analytics.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
 
-/// Indica se a plataforma atual possui suporte nativo/web ao Google Maps.
-bool get mapaGoogleSuportado =>
-    kIsWeb ||
-    defaultTargetPlatform == TargetPlatform.android ||
-    defaultTargetPlatform == TargetPlatform.iOS;
+/// Indica se a plataforma atual possui suporte ao mapa interativo.
+bool get mapaGoogleSuportado => true;
 
-/// Estilo escuro JSON para o Google Maps alinhado à paleta [CoresMalha].
-const String estiloMapaEscuroMalha = '''
-[
-  {"elementType":"geometry","stylers":[{"color":"#0d111e"}]},
-  {"elementType":"labels.icon","stylers":[{"visibility":"off"}]},
-  {"elementType":"labels.text.fill","stylers":[{"color":"#7c859e"}]},
-  {"elementType":"labels.text.stroke","stylers":[{"color":"#080a14"}]},
-  {"featureType":"administrative","elementType":"geometry","stylers":[{"color":"#242c44"}]},
-  {"featureType":"poi","elementType":"geometry","stylers":[{"color":"#111523"}]},
-  {"featureType":"poi.park","elementType":"geometry","stylers":[{"color":"#0f221d"}]},
-  {"featureType":"poi.park","elementType":"labels.text.fill","stylers":[{"color":"#22d98b"}]},
-  {"featureType":"road","elementType":"geometry.fill","stylers":[{"color":"#1b2236"}]},
-  {"featureType":"road","elementType":"geometry.stroke","stylers":[{"color":"#111523"}]},
-  {"featureType":"road.arterial","elementType":"geometry.fill","stylers":[{"color":"#222b45"}]},
-  {"featureType":"road.highway","elementType":"geometry.fill","stylers":[{"color":"#2c3657"}]},
-  {"featureType":"road.highway","elementType":"geometry.stroke","stylers":[{"color":"#161c2e"}]},
-  {"featureType":"water","elementType":"geometry","stylers":[{"color":"#060810"}]},
-  {"featureType":"water","elementType":"labels.text.fill","stylers":[{"color":"#495472"}]}
-]
-''';
+/// Camadas visuais disponíveis no mapa interativo (sem necessidade de chave/faturamento).
+enum TipoMapaInterativo {
+  escuro,
+  padrao,
+  satelite,
+  terreno,
+}
 
-/// Mapa interativo baseado no Google Maps para exibir rotas e pontos GPS.
+/// Mapa interativo baseado em flutter_map (OpenStreetMap / CartoDB / Esri)
+/// para exibir rotas e pontos GPS sem exigir chave de API ou faturamento.
 class MapaGoogleInterativo extends StatefulWidget {
   const MapaGoogleInterativo({
     super.key,
     required this.rotas,
     required this.idSelecionado,
     required this.aoSelecionarRota,
-    this.tipoMapa = MapType.normal,
+    this.tipoMapa = TipoMapaInterativo.escuro,
     this.aoAlternarTelaCheia,
     this.mostrarControlesZoom = false,
   });
@@ -49,7 +33,7 @@ class MapaGoogleInterativo extends StatefulWidget {
   final List<LocalizacaoRotaAnalytics> rotas;
   final String? idSelecionado;
   final ValueChanged<String?> aoSelecionarRota;
-  final MapType tipoMapa;
+  final TipoMapaInterativo tipoMapa;
   final VoidCallback? aoAlternarTelaCheia;
   final bool mostrarControlesZoom;
 
@@ -58,70 +42,25 @@ class MapaGoogleInterativo extends StatefulWidget {
 }
 
 class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
-  static const CameraPosition _posicaoPadraoBrasil = CameraPosition(
-    target: LatLng(-15.7942, -47.8822),
-    zoom: 4.0,
-  );
+  static const LatLng _centroPadraoBrasil = LatLng(-15.7942, -47.8822);
 
-  static const MethodChannel _canalMapa =
-      MethodChannel('com.pingobras.malhamais/maps');
-  static bool? _cacheChaveConfigurada;
-
-  GoogleMapController? _controlador;
+  final MapController _controlador = MapController();
+  bool _mapaPronto = false;
   bool _descartado = false;
-  late bool _verificandoChave;
-  bool _chaveDisponivel = false;
-
-  bool get _ehAmbienteTeste =>
-      WidgetsBinding.instance.runtimeType.toString().contains('Test');
-
-  @override
-  void initState() {
-    super.initState();
-    if (_ehAmbienteTeste ||
-        kIsWeb ||
-        defaultTargetPlatform != TargetPlatform.android) {
-      _verificandoChave = false;
-      _chaveDisponivel = true;
-    } else if (_cacheChaveConfigurada != null) {
-      _verificandoChave = false;
-      _chaveDisponivel = _cacheChaveConfigurada!;
-    } else {
-      _verificandoChave = true;
-      _verificarChaveNativa();
-    }
-  }
-
-  Future<void> _verificarChaveNativa() async {
-    bool disponivel = false;
-    try {
-      disponivel =
-          await _canalMapa.invokeMethod<bool>('chaveConfigurada') ?? false;
-    } catch (_) {
-      disponivel = false;
-    }
-    _cacheChaveConfigurada = disponivel;
-    if (!mounted || _descartado) return;
-    setState(() {
-      _chaveDisponivel = disponivel;
-      _verificandoChave = false;
-    });
-  }
 
   @override
   void didUpdateWidget(covariant MapaGoogleInterativo oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.idSelecionado != widget.idSelecionado ||
         oldWidget.rotas != widget.rotas) {
-      _agendarCentralizacao(animado: true);
+      _agendarCentralizacao();
     }
   }
 
   @override
   void dispose() {
     _descartado = true;
-    _controlador?.dispose();
-    _controlador = null;
+    _controlador.dispose();
     super.dispose();
   }
 
@@ -150,36 +89,31 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
     return pontos;
   }
 
-  CameraPosition _posicaoInicial() {
+  LatLng _centroInicial() {
     final pontos = _pontosParaEnquadrar();
-    if (pontos.isEmpty) return _posicaoPadraoBrasil;
-    return CameraPosition(target: pontos.first, zoom: 14.5);
+    return pontos.isEmpty ? _centroPadraoBrasil : pontos.first;
   }
 
-  void _agendarCentralizacao({required bool animado}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Aguarda o MapView nativo do Android concluir o layout antes de usar newLatLngBounds.
-      await Future<void>.delayed(const Duration(milliseconds: 280));
-      if (!mounted || _descartado) return;
-      await _centralizarCamera(animado: animado);
+  double _zoomInicial() {
+    final pontos = _pontosParaEnquadrar();
+    return pontos.isEmpty ? 4.0 : 14.5;
+  }
+
+  void _agendarCentralizacao() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _descartado || !_mapaPronto) return;
+      _centralizarCamera();
     });
   }
 
-  Future<void> _centralizarCamera({bool animado = true}) async {
-    final controlador = _controlador;
-    if (controlador == null || !mounted || _descartado) return;
-
+  void _centralizarCamera() {
+    if (!mounted || _descartado || !_mapaPronto) return;
     final pontos = _pontosParaEnquadrar();
     if (pontos.isEmpty) return;
 
     try {
       if (pontos.length == 1) {
-        final update = CameraUpdate.newLatLngZoom(pontos.first, 15.2);
-        if (animado) {
-          await controlador.animateCamera(update);
-        } else {
-          await controlador.moveCamera(update);
-        }
+        _controlador.move(pontos.first, 15.2);
         return;
       }
 
@@ -195,108 +129,112 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
         if (p.longitude > maxLng) maxLng = p.longitude;
       }
 
-      // Se todos os pontos forem praticamente idênticos, evita erro de bounds zero.
       if ((maxLat - minLat).abs() < 0.0002 &&
           (maxLng - minLng).abs() < 0.0002) {
-        final update = CameraUpdate.newLatLngZoom(pontos.first, 15.2);
-        if (animado) {
-          await controlador.animateCamera(update);
-        } else {
-          await controlador.moveCamera(update);
-        }
+        _controlador.move(pontos.first, 15.2);
         return;
       }
 
       final bounds = LatLngBounds(
-        southwest: LatLng(minLat, minLng),
-        northeast: LatLng(maxLat, maxLng),
+        LatLng(minLat, minLng),
+        LatLng(maxLat, maxLng),
       );
-      final update = CameraUpdate.newLatLngBounds(bounds, 36);
-      if (animado) {
-        await controlador.animateCamera(update);
-      } else {
-        await controlador.moveCamera(update);
-      }
+      _controlador.fitCamera(
+        CameraFit.bounds(
+          bounds: bounds,
+          padding: const EdgeInsets.all(36),
+        ),
+      );
     } catch (_) {
-      // Fallback seguro caso o MapView ainda esteja sendo inicializado no dispositivo.
-      if (!mounted || _descartado) return;
-      try {
-        await controlador.moveCamera(
-          CameraUpdate.newLatLngZoom(pontos.first, 14.5),
-        );
-      } catch (_) {}
+      // Fallback seguro caso o controller ainda não tenha dimensões de layout.
     }
   }
 
-  double _hueParaCor(Color cor) {
-    final hsl = HSLColor.fromColor(cor);
-    final hue = hsl.hue.isFinite ? (hsl.hue % 360.0) : 0.0;
-    return hue.clamp(0.0, 359.9);
+  void _alterarZoom(double delta) {
+    if (!_mapaPronto || _descartado) return;
+    final camera = _controlador.camera;
+    final novoZoom = (camera.zoom + delta).clamp(2.0, 18.0);
+    _controlador.move(camera.center, novoZoom);
   }
 
-  Set<Marker> _construirMarcadores() {
-    final marcadores = <Marker>{};
+  String _urlTemplateParaTipo(TipoMapaInterativo tipo) {
+    switch (tipo) {
+      case TipoMapaInterativo.escuro:
+        return 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png';
+      case TipoMapaInterativo.padrao:
+        return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+      case TipoMapaInterativo.satelite:
+        return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      case TipoMapaInterativo.terreno:
+        return 'https://tile.opentopomap.org/{z}/{x}/{y}.png';
+    }
+  }
+
+  List<Marker> _construirMarcadores() {
+    final marcadores = <Marker>[];
     for (final rota in widget.rotas) {
       final pontosValidos = rota.pontosCoordenadas
           .where((p) => _coordenadaValida(p.latitude, p.longitude))
           .toList();
       if (pontosValidos.isEmpty) continue;
+
       final inicio = pontosValidos.first;
       final selecionado = widget.idSelecionado == rota.id;
       final esmaecido =
           widget.idSelecionado != null && widget.idSelecionado != rota.id;
+      final corMarcador = selecionado ? CoresMalha.verdeNeon : rota.cor;
 
       marcadores.add(
         Marker(
-          markerId: MarkerId('inicio_${rota.id}'),
-          position: LatLng(inicio.latitude, inicio.longitude),
-          alpha: esmaecido ? 0.45 : 1.0,
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            selecionado ? BitmapDescriptor.hueGreen : _hueParaCor(rota.cor),
+          point: LatLng(inicio.latitude, inicio.longitude),
+          width: 36,
+          height: 36,
+          child: GestureDetector(
+            onTap: () {
+              widget.aoSelecionarRota(
+                widget.idSelecionado == rota.id ? null : rota.id,
+              );
+            },
+            child: Tooltip(
+              message:
+                  '${rota.nome} • ${rota.distanciaKm.toStringAsFixed(1)} km',
+              child: Opacity(
+                opacity: esmaecido ? 0.45 : 1.0,
+                child: Icon(
+                  Icons.location_on_rounded,
+                  color: corMarcador,
+                  size: selecionado ? 34 : 28,
+                  shadows: const [
+                    Shadow(color: Colors.black87, blurRadius: 6),
+                  ],
+                ),
+              ),
+            ),
           ),
-          infoWindow: InfoWindow(
-            title: rota.nome,
-            snippet:
-                '${rota.distanciaKm.toStringAsFixed(1)} km • ${rota.duracaoTexto}',
-          ),
-          onTap: () {
-            widget.aoSelecionarRota(
-              widget.idSelecionado == rota.id ? null : rota.id,
-            );
-          },
         ),
       );
     }
     return marcadores;
   }
 
-  Set<Polyline> _construirPolilinhas() {
-    final linhas = <Polyline>{};
+  List<Polyline> _construirPolilinhas() {
+    final linhas = <Polyline>[];
     for (final rota in widget.rotas) {
       final pontosValidos = rota.pontosCoordenadas
           .where((p) => _coordenadaValida(p.latitude, p.longitude))
           .map((p) => LatLng(p.latitude, p.longitude))
           .toList();
       if (pontosValidos.length < 2) continue;
+
       final ativa =
           widget.idSelecionado == null || widget.idSelecionado == rota.id;
       final selecionada = widget.idSelecionado == rota.id;
 
       linhas.add(
         Polyline(
-          polylineId: PolylineId('rota_${rota.id}'),
           points: pontosValidos,
           color: rota.cor.withValues(alpha: ativa ? 0.95 : 0.28),
-          width: selecionada ? 6 : (ativa ? 4 : 3),
-          jointType: JointType.round,
-          startCap: Cap.roundCap,
-          endCap: Cap.roundCap,
-          consumeTapEvents: true,
-          onTap: () {
-            widget.aoSelecionarRota(
-              widget.idSelecionado == rota.id ? null : rota.id,
-            );
-          },
+          strokeWidth: selecionada ? 5.5 : (ativa ? 4.0 : 3.0),
         ),
       );
     }
@@ -305,84 +243,30 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
 
   @override
   Widget build(BuildContext context) {
-    if (_verificandoChave) {
-      return const ColoredBox(
-        color: Color(0xFF0A0D18),
-        child: Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.2,
-              color: CoresMalha.verdeNeon,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (!_chaveDisponivel) {
-      return ColoredBox(
-        color: const Color(0xFF0A0D18),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.map_outlined,
-                  color: CoresMalha.verdeNeon.withValues(alpha: 0.75),
-                  size: 32,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Google Maps indisponível neste build',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Configure androidMapApiKey no arquivo .env e gere o APK novamente para ativar o mapa interativo.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: CoresMalha.textoSecundario,
-                    fontSize: 11.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
     return Stack(
       children: [
-        GoogleMap(
-          initialCameraPosition: _posicaoInicial(),
-          mapType: widget.tipoMapa,
-          style: widget.tipoMapa == MapType.normal
-              ? estiloMapaEscuroMalha
-              : null,
-          markers: _construirMarcadores(),
-          polylines: _construirPolilinhas(),
-          compassEnabled: true,
-          mapToolbarEnabled: false,
-          zoomControlsEnabled: widget.mostrarControlesZoom,
-          myLocationButtonEnabled: false,
-          zoomGesturesEnabled: true,
-          scrollGesturesEnabled: true,
-          rotateGesturesEnabled: true,
-          tiltGesturesEnabled: true,
-          onMapCreated: (controller) {
-            _controlador = controller;
-            _agendarCentralizacao(animado: false);
-          },
+        FlutterMap(
+          mapController: _controlador,
+          options: MapOptions(
+            initialCenter: _centroInicial(),
+            initialZoom: _zoomInicial(),
+            minZoom: 2.0,
+            maxZoom: 18.0,
+            backgroundColor: const Color(0xFF0A0D18),
+            onMapReady: () {
+              _mapaPronto = true;
+              _agendarCentralizacao();
+            },
+          ),
+          children: [
+            TileLayer(
+              urlTemplate: _urlTemplateParaTipo(widget.tipoMapa),
+              userAgentPackageName: 'com.pingobras.malhamais.malhamais',
+              maxZoom: 18,
+            ),
+            PolylineLayer(polylines: _construirPolilinhas()),
+            MarkerLayer(markers: _construirMarcadores()),
+          ],
         ),
         Positioned(
           top: 10,
@@ -394,7 +278,7 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
                 _BotaoMapaFlutuante(
                   icone: Icons.center_focus_strong_rounded,
                   dica: 'Centralizar rotas',
-                  aoTocar: () => _centralizarCamera(animado: true),
+                  aoTocar: _centralizarCamera,
                 ),
               if (widget.aoAlternarTelaCheia != null) ...[
                 if (widget.rotas.isNotEmpty) const SizedBox(height: 8),
@@ -407,6 +291,27 @@ class _MapaGoogleInterativoState extends State<MapaGoogleInterativo> {
             ],
           ),
         ),
+        if (widget.mostrarControlesZoom)
+          Positioned(
+            bottom: 14,
+            right: 10,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _BotaoMapaFlutuante(
+                  icone: Icons.add_rounded,
+                  dica: 'Aproximar',
+                  aoTocar: () => _alterarZoom(1.0),
+                ),
+                const SizedBox(height: 8),
+                _BotaoMapaFlutuante(
+                  icone: Icons.remove_rounded,
+                  dica: 'Afastar',
+                  aoTocar: () => _alterarZoom(-1.0),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

@@ -1,8 +1,8 @@
 // test/mapa_interativo_test.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:malhamais/dominio/atividade.dart';
 import 'package:malhamais/servicos/servico_analytics.dart';
 import 'package:malhamais/servicos/servico_geocodificacao.dart';
@@ -82,7 +82,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(MapaGoogleInterativo), findsOneWidget);
-    expect(find.byType(GoogleMap), findsOneWidget);
+    expect(find.byType(FlutterMap), findsOneWidget);
     expect(find.text('Google Maps'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.fullscreen_rounded));
