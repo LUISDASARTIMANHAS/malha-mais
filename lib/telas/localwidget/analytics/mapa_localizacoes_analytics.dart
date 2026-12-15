@@ -1,6 +1,9 @@
 // lib/telas/localwidget/analytics/mapa_localizacoes_analytics.dart
 
 import 'package:flutter/material.dart';
+import 'package:malhamais/servicos/servico_geocodificacao.dart';
+import 'package:malhamais/telas/localwidget/analytics/mapa_google_interativo.dart';
+import 'package:malhamais/telas/tela_mapa_interativo.dart';
 import 'package:malhamais/util/tema/cores_malha.dart';
 import 'package:malhamais/util/widget/cartao_malha.dart';
 
@@ -17,6 +20,7 @@ class LocalizacaoRotaAnalytics {
     required this.dataTexto,
     required this.cor,
     required this.pontosNormalizados,
+    this.pontosCoordenadas = const [],
   });
 
   final String id;
@@ -29,8 +33,11 @@ class LocalizacaoRotaAnalytics {
   final String dataTexto;
   final Color cor;
 
-  /// Pontos (x, y) normalizados entre 0.0 e 1.0 no canvas do mapa.
+  /// Pontos (x, y) normalizados entre 0.0 e 1.0 no canvas do mapa (fallback).
   final List<Offset> pontosNormalizados;
+
+  /// Coordenadas geográficas reais (latitude/longitude) para o mapa interativo.
+  final List<CoordenadaGeografica> pontosCoordenadas;
 }
 
 /// Seção "Routes & Locations": mapa escuro com rotas plotadas e pinos clicáveis.
@@ -69,10 +76,26 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
     return null;
   }
 
+  bool get _temCoordenadasReais =>
+      widget.rotas.any((r) => r.pontosCoordenadas.isNotEmpty);
+
+  void _abrirMapaTelaCheia() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TelaMapaInterativo(
+          rotas: widget.rotas,
+          idInicialSelecionado: _idSelecionado,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final selecionada = _rotaSelecionada ??
         (widget.rotas.isNotEmpty ? widget.rotas.first : null);
+    final usarGoogleMaps = mapaGoogleSuportado &&
+        (widget.rotas.isEmpty || _temCoordenadasReais);
 
     return CartaoMalha(
       corBrilho: CoresMalha.verdeEsmeralda,
@@ -121,7 +144,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
           ),
           const SizedBox(height: 12),
           SizedBox(
-            height: 195,
+            height: 220,
             width: double.infinity,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(14),
@@ -137,28 +160,43 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                   builder: (context, constraints) {
                     return Stack(
                       children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: _PintorMapaLocalizacoes(
+                        if (usarGoogleMaps)
+                          Positioned.fill(
+                            child: MapaGoogleInterativo(
                               rotas: widget.rotas,
                               idSelecionado: _idSelecionado,
+                              aoSelecionarRota: (id) {
+                                setState(() => _idSelecionado = id);
+                              },
+                              aoAlternarTelaCheia: _abrirMapaTelaCheia,
+                            ),
+                          )
+                        else ...[
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _PintorMapaLocalizacoes(
+                                rotas: widget.rotas,
+                                idSelecionado: _idSelecionado,
+                              ),
                             ),
                           ),
-                        ),
-                        for (final rota in widget.rotas)
-                          if (rota.pontosNormalizados.isNotEmpty)
-                            _PinoLocalizacao(
-                              rota: rota,
-                              larguraMapa: constraints.maxWidth,
-                              alturaMapa: constraints.maxHeight,
-                              selecionado: _idSelecionado == rota.id,
-                              aoTocar: () {
-                                setState(() {
-                                  _idSelecionado =
-                                      _idSelecionado == rota.id ? null : rota.id;
-                                });
-                              },
-                            ),
+                          for (final rota in widget.rotas)
+                            if (rota.pontosNormalizados.isNotEmpty)
+                              _PinoLocalizacao(
+                                rota: rota,
+                                larguraMapa: constraints.maxWidth,
+                                alturaMapa: constraints.maxHeight,
+                                selecionado: _idSelecionado == rota.id,
+                                aoTocar: () {
+                                  setState(() {
+                                    _idSelecionado =
+                                        _idSelecionado == rota.id
+                                            ? null
+                                            : rota.id;
+                                  });
+                                },
+                              ),
+                        ],
                         Positioned(
                           left: 10,
                           bottom: 10,
@@ -172,9 +210,9 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: CoresMalha.borda),
                             ),
-                            child: const Text(
-                              'Mapa GPS',
-                              style: TextStyle(
+                            child: Text(
+                              usarGoogleMaps ? 'Google Maps' : 'Mapa GPS',
+                              style: const TextStyle(
                                 color: CoresMalha.textoSecundario,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
@@ -183,29 +221,44 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                           ),
                         ),
                         if (widget.rotas.isEmpty)
-                          Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.location_off_outlined,
-                                    color: CoresMalha.textoSecundario
-                                        .withValues(alpha: 0.7),
-                                    size: 28,
+                          IgnorePointer(
+                            child: Center(
+                              child: Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 24,
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: CoresMalha.fundo.withValues(
+                                    alpha: 0.86,
                                   ),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                    'Nenhuma localização GPS registrada neste período',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: CoresMalha.textoSecundario,
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w600,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: CoresMalha.borda),
+                                ),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.location_off_outlined,
+                                      color: CoresMalha.textoSecundario
+                                          .withValues(alpha: 0.8),
+                                      size: 24,
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 6),
+                                    const Text(
+                                      'Nenhuma localização GPS registrada neste período',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: CoresMalha.textoSecundario,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -227,7 +280,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                 itemBuilder: (context, index) {
                   if (index == 0) {
                     final ativo = _idSelecionado == null;
-                    return _ChipLocalizacao(
+                    return ChipLocalizacaoMapa(
                       rotulo: 'Todas as Rotas',
                       cor: CoresMalha.verdeNeon,
                       ativo: ativo,
@@ -235,7 +288,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
                     );
                   }
                   final rota = widget.rotas[index - 1];
-                  return _ChipLocalizacao(
+                  return ChipLocalizacaoMapa(
                     rotulo: rota.nome,
                     cor: rota.cor,
                     ativo: _idSelecionado == rota.id,
@@ -250,7 +303,7 @@ class _MapaLocalizacoesAnalyticsState extends State<MapaLocalizacoesAnalytics> {
           ],
           if (selecionada != null) ...[
             const SizedBox(height: 12),
-            _DetalheRotaSelecionada(rota: selecionada),
+            DetalheRotaMapa(rota: selecionada),
           ],
           if (widget.locaisSemCoordenadas.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -365,8 +418,9 @@ class _PinoLocalizacao extends StatelessWidget {
   }
 }
 
-class _ChipLocalizacao extends StatelessWidget {
-  const _ChipLocalizacao({
+class ChipLocalizacaoMapa extends StatelessWidget {
+  const ChipLocalizacaoMapa({
+    super.key,
     required this.rotulo,
     required this.cor,
     required this.ativo,
@@ -419,8 +473,8 @@ class _ChipLocalizacao extends StatelessWidget {
   }
 }
 
-class _DetalheRotaSelecionada extends StatelessWidget {
-  const _DetalheRotaSelecionada({required this.rota});
+class DetalheRotaMapa extends StatelessWidget {
+  const DetalheRotaMapa({super.key, required this.rota});
 
   final LocalizacaoRotaAnalytics rota;
 

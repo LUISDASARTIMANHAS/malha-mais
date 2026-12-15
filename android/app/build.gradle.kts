@@ -51,8 +51,7 @@ android {
         versionName = flutter.versionName
 
         // Google Maps API Key
-        manifestPlaceholders["androidMapApiKey"] =
-            System.getenv("androidMapApiKey") ?: ""
+        manifestPlaceholders["androidMapApiKey"] = androidMapApiKey
     }
 
     buildTypes {

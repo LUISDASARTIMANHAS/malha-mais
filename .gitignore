@@ -49,3 +49,5 @@ examples-codigos/**.webp
 examples-codigos/**.png
 examples-codigos/**.jpg
 .env
+# Widget Preview related
+.widget_preview/

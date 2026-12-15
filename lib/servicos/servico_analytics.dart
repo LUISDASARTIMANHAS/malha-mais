@@ -416,6 +416,14 @@ class ServicoAnalytics {
           dataTexto: dataTexto,
           cor: a.modalidade.corDestaque,
           pontosNormalizados: pontosGps.map(normalizar).toList(),
+          pontosCoordenadas: pontosGps
+              .map(
+                (p) => CoordenadaGeografica(
+                  latitude: p.latitude!,
+                  longitude: p.longitude!,
+                ),
+              )
+              .toList(),
         ),
       );
     }
